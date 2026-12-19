@@ -77,7 +77,7 @@ loanchain_new/
 
 ## Quick Start Guide
 
-### Step 1 — Deploy Smart Contracts (Remix IDE)
+### Step 1: Deploy Smart Contracts (Remix IDE)
 
 Follow [`contracts/README.md`](contracts/README.md) to compile with Solidity `0.8.19` (200 optimizer runs):
 1. Deploy `IssuerRegistry.sol`
@@ -87,7 +87,7 @@ Follow [`contracts/README.md`](contracts/README.md) to compile with Solidity `0.
 5. Deploy `AIAttestation.sol` (args: `DocumentRegistry` address, `AI_SIGNER_ADDRESS`)
 6. Link attestation on `LoanApplication`: call `LoanApplication.setAIAttestation(AIAttestation_address)`
 
-### Step 2 — Start the AI Verification Microservice
+### Step 2: Start the AI Verification Microservice
 
 ```bash
 cd ai-service
@@ -107,7 +107,7 @@ pytest
 uvicorn app.main:app --port 8000 --reload
 ```
 
-### Step 3 — Start the Frontend Application
+### Step 3: Start the Frontend Application
 
 ```bash
 cd frontend
