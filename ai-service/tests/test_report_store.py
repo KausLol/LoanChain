@@ -1,6 +1,5 @@
 from app.store.report_store import ReportStore
 
-
 def test_report_store_save_and_get(tmp_path):
     db_file = tmp_path / "test_reports.db"
     store = ReportStore(db_path=db_file)
@@ -28,5 +27,4 @@ def test_report_store_save_and_get(tmp_path):
     assert retrieved["summary"] == "Document passed all checks"
     assert retrieved["extracted_fields"]["name"] == "AARAV MEHTA"
 
-    # Non-existent report
     assert store.get_report("0xnonexistent") is None

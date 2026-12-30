@@ -1,24 +1,13 @@
-/**
- * Pinata IPFS Integration Service for LoanChain
- * Supports uploading documents to Public Pinata IPFS and resolving gateway URLs
- */
-
 const PINATA_JWT = import.meta.env.VITE_PINATA_JWT || "";
 const PINATA_API_KEY = import.meta.env.VITE_PINATA_API_KEY || "";
 const PINATA_API_SECRET = import.meta.env.VITE_PINATA_API_SECRET || "";
 const PINATA_GATEWAY = (import.meta.env.VITE_PINATA_GATEWAY || "https://gateway.pinata.cloud").replace(/\/$/, "");
 const AI_SERVICE_URL = import.meta.env.VITE_AI_SERVICE_URL || "http://localhost:8000";
 
-/**
- * Checks if Pinata credentials are configured in frontend or backend
- */
 export function isPinataConfigured() {
   return Boolean(PINATA_JWT.trim() || (PINATA_API_KEY.trim() && PINATA_API_SECRET.trim()));
 }
 
-/**
- * Cleans an IPFS CID by stripping prefixes like "ipfs://", "/ipfs/", etc.
- */
 export function cleanIpfsCid(cid) {
   if (!cid) return "";
   return String(cid)
@@ -28,18 +17,12 @@ export function cleanIpfsCid(cid) {
     .trim();
 }
 
-/**
- * Returns a public IPFS gateway URL for a given CID
- */
 export function getIpfsGatewayUrl(cid) {
   const clean = cleanIpfsCid(cid);
   if (!clean) return "";
   return `${PINATA_GATEWAY}/ipfs/${clean}`;
 }
 
-/**
- * Returns alternative public gateway links in case of gateway rate limits
- */
 export function getGatewayOptions(cid) {
   const clean = cleanIpfsCid(cid);
   if (!clean) return [];
@@ -51,12 +34,6 @@ export function getGatewayOptions(cid) {
   ];
 }
 
-/**
- * Uploads a document file to Pinata IPFS
- * @param {File|Blob} file The file to pin to IPFS
- * @param {Object} [metadata={}] Optional key-value metadata tags
- * @returns {Promise<{ cid: string, ipfsUri: string, gatewayUrl: string, pinSize: number, timestamp: string }>}
- */
 export async function uploadFileToPinata(file, metadata = {}) {
   if (!file) throw new Error("No file provided for IPFS upload");
 
@@ -78,7 +55,6 @@ export async function uploadFileToPinata(file, metadata = {}) {
   });
   formData.append("pinataOptions", pinataOptions);
 
-  // Strategy 1: Direct upload via Frontend JWT
   if (PINATA_JWT.trim()) {
     const res = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
       method: "POST",
@@ -110,7 +86,6 @@ export async function uploadFileToPinata(file, metadata = {}) {
     };
   }
 
-  // Strategy 2: Direct upload via API Key + Secret
   if (PINATA_API_KEY.trim() && PINATA_API_SECRET.trim()) {
     const res = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
       method: "POST",
@@ -143,7 +118,6 @@ export async function uploadFileToPinata(file, metadata = {}) {
     };
   }
 
-  // Strategy 3: Backend relay via ai-service
   try {
     const backendForm = new FormData();
     backendForm.append("file", file);
@@ -171,7 +145,6 @@ export async function uploadFileToPinata(file, metadata = {}) {
     console.warn("Backend IPFS relay unreachable:", backendErr);
   }
 
-  // If credentials are not configured anywhere
   throw new Error(
     "Pinata IPFS is not configured. Please add VITE_PINATA_JWT to frontend/.env (or PINATA_JWT to ai-service/.env) to enable real IPFS document pinning."
   );

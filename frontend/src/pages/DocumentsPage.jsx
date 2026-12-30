@@ -266,7 +266,7 @@ export default function DocumentsPage() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.6fr", gap: "20px", alignItems: "start" }}>
-        {/* Registration Card */}
+
         <div className="card">
           <h2 className="card-title">Register New Document Hash</h2>
           <p className="card-desc">
@@ -429,7 +429,6 @@ export default function DocumentsPage() {
           </div>
         </div>
 
-        {/* Registered Documents List */}
         <div>
           <div className="card">
             <div className="card-title-row">
@@ -461,7 +460,7 @@ export default function DocumentsPage() {
                       gap: "12px",
                     }}
                   >
-                    {/* Left: Document Type & Clean Metadata */}
+
                     <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
                       <div
                         style={{
@@ -552,7 +551,6 @@ export default function DocumentsPage() {
                       </div>
                     </div>
 
-                    {/* Right: Single Status Badge & Essential Actions */}
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
                       <UnifiedDocBadge
                         doc={doc}
@@ -594,7 +592,6 @@ export default function DocumentsPage() {
         </div>
       </div>
 
-      {/* Details Modal */}
       {selectedDoc && (
         <div className="modal-backdrop" onClick={() => setSelectedDoc(null)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
@@ -673,7 +670,6 @@ export default function DocumentsPage() {
         </div>
       )}
 
-      {/* AI Verification Modal */}
       {aiVerifyingDoc && (
         <div className="modal-backdrop" onClick={() => setAiVerifyingDoc(null)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "680px", maxHeight: "90vh", overflowY: "auto" }}>

@@ -160,7 +160,6 @@ export default function AuditTrailPage() {
         </button>
       </div>
 
-      {/* Tabs */}
       <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
         <button
           className={`btn btn-sm ${tab === "loan" ? "btn-primary" : "btn-outline"}`}

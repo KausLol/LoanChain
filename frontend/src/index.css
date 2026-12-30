@@ -1,15 +1,12 @@
-/* ── LoanChain Design System ── */
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* Core brand colors — dark navy */
+
   --primary: #1e3a5f;
   --primary-hover: #162d4a;
   --primary-light: #f0f4f8;
   --primary-border: #c8d8e8;
 
-  /* Neutrals */
   --bg-app: #f5f6f8;
   --bg-sidebar: #ffffff;
   --bg-header: #ffffff;
@@ -17,18 +14,15 @@
   --bg-card-subtle: #f5f6f8;
   --bg-input: #ffffff;
 
-  /* Borders */
   --border-subtle: #f1f5f9;
   --border-color: #e0e4ea;
   --border-strong: #c8cdd6;
 
-  /* Typography */
   --text-main: #1a202c;
   --text-secondary: #4a5568;
   --text-muted: #9aa3b0;
   --text-link: #1e3a5f;
 
-  /* Status Colors (Soft solid badges) */
   --status-review-bg: #fef3c7;
   --status-review-text: #b45309;
   --status-review-border: #fde68a;
@@ -61,7 +55,6 @@
   --status-needsdocs-text: #c2410c;
   --status-needsdocs-border: #fed7aa;
 
-  /* Shadows */
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
@@ -90,14 +83,12 @@ body {
   font-size: 14px;
 }
 
-/* ── App Shell Layout ────────────────────────────────────────── */
 .app-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-/* ── Top Header ─────────────────────────────────────────────── */
 .top-header {
   height: 52px;
   background: var(--bg-header);
@@ -172,13 +163,11 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* ── Main Layout with Sidebar ───────────────────────────────── */
 .main-wrapper {
   display: flex;
   flex: 1;
 }
 
-/* ── Sidebar ────────────────────────────────────────────────── */
 .sidebar {
   width: 200px;
   background: var(--bg-sidebar);
@@ -229,7 +218,6 @@ body {
   color: var(--primary);
 }
 
-/* ── Content Area ───────────────────────────────────────────── */
 .content-area {
   flex: 1;
   padding: 24px 32px;
@@ -238,7 +226,6 @@ body {
   margin: 0 auto;
 }
 
-/* ── Typography & Headings ──────────────────────────────────── */
 h1.page-title {
   font-size: 19px;
   font-weight: 700;
@@ -254,7 +241,6 @@ p.page-subtitle {
   line-height: 1.4;
 }
 
-/* ── Dashboard Welcome Header ───────────────────────────────── */
 .welcome-header {
   display: flex;
   align-items: center;
@@ -289,7 +275,6 @@ p.page-subtitle {
   font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
-/* ── Cards ──────────────────────────────────────────────────── */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -324,7 +309,6 @@ p.page-subtitle {
   line-height: 1.45;
 }
 
-/* ── 4 Stats Grid ───────────────────────────────────────────── */
 .dashboard-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -390,7 +374,6 @@ p.page-subtitle {
   margin-top: 4px;
 }
 
-/* ── Middle 2-Column Grid ───────────────────────────────────── */
 .dashboard-mid-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -398,7 +381,6 @@ p.page-subtitle {
   margin-bottom: 24px;
 }
 
-/* ── Dropzone (Upload Document) ─────────────────────────────── */
 .clean-dropzone {
   border: 1.5px dashed var(--border-strong);
   border-radius: 6px;
@@ -441,7 +423,6 @@ p.page-subtitle {
   margin-top: 10px;
 }
 
-/* ── Timeline / Recent Activity ─────────────────────────────── */
 .activity-timeline-scroll {
   max-height: 310px;
   overflow-y: auto;
@@ -563,7 +544,6 @@ p.page-subtitle {
   text-decoration: underline;
 }
 
-/* ── Buttons ─────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -640,7 +620,6 @@ p.page-subtitle {
   font-size: 14px;
 }
 
-/* ── Data Tables ────────────────────────────────────────────── */
 .table-container {
   overflow-x: auto;
   border: 1px solid var(--border-color);
@@ -680,7 +659,6 @@ p.page-subtitle {
   background-color: #fafbfd;
 }
 
-/* ── Status Badges ───────────────────────────────────────────── */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -747,7 +725,6 @@ p.page-subtitle {
   border-color: var(--status-needsdocs-border);
 }
 
-/* ── Forms & Inputs ─────────────────────────────────────────── */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -794,7 +771,6 @@ p.page-subtitle {
   gap: 16px;
 }
 
-/* ── Alert Callouts ─────────────────────────────────────────── */
 .alert-box {
   display: flex;
   align-items: flex-start;
@@ -829,7 +805,6 @@ p.page-subtitle {
   color: #991b1b;
 }
 
-/* ── Hash Pill ──────────────────────────────────────────────── */
 .hash-tag {
   font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 12px;
@@ -850,7 +825,6 @@ p.page-subtitle {
   color: #0f172a;
 }
 
-/* ── Modals ─────────────────────────────────────────────────── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -911,7 +885,6 @@ p.page-subtitle {
   flex-shrink: 0;
 }
 
-/* ── Spinner ────────────────────────────────────────────────── */
 .spinner-icon {
   animation: spin 0.8s linear infinite;
 }
@@ -921,7 +894,6 @@ p.page-subtitle {
   to { transform: rotate(360deg); }
 }
 
-/* ── Empty State ────────────────────────────────────────────── */
 .empty-placeholder {
   text-align: center;
   padding: 40px 20px;
@@ -948,7 +920,6 @@ p.page-subtitle {
   line-height: 1.45;
 }
 
-/* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .dashboard-stats-grid {
     grid-template-columns: repeat(2, 1fr);

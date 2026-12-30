@@ -4,12 +4,10 @@ from pydantic import BaseModel, Field
 from app.models.facts import ForensicSignal, RuleEvaluation
 from app.models.affordability import AffordabilityAnalysis
 
-
 class VerdictEnum(IntEnum):
     APPROVED = 0
     BORDERLINE = 1
     REJECTED = 2
-
 
 class EIP712Attestation(BaseModel):
     docId: str
@@ -21,7 +19,6 @@ class EIP712Attestation(BaseModel):
     explanationHash: str
     nonce: str
     deadline: int
-
 
 class VerificationResult(BaseModel):
     doc_id: str
@@ -40,7 +37,6 @@ class VerificationResult(BaseModel):
     technical_trace: str
     attestation: Optional[EIP712Attestation] = None
     signature: Optional[str] = None
-
 
 class BundleResult(BaseModel):
     loan_id: Optional[int] = None

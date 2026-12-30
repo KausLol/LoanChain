@@ -1,15 +1,6 @@
 import { CheckCircle2, AlertTriangle, XCircle, Shield, HelpCircle } from "lucide-react";
 import { AI_VERDICT_LABELS, AI_VERDICT_BADGES } from "../config/contracts";
 
-/**
- * Visual badge indicating AI verification status and confidence score.
- *
- * @param {Object} props
- * @param {number|null} props.verdict 0 = Approved, 1 = Borderline, 2 = Rejected, null = Unverified
- * @param {number|null} [props.confidenceBps] Confidence in basis points (e.g. 9850 -> 98.5%)
- * @param {boolean} [props.showConfidence=true]
- * @param {string} [props.size='md'] 'sm' or 'md'
- */
 export default function AIBadge({ verdict, confidenceBps = null, showConfidence = true, size = "md" }) {
   if (verdict == null || verdict === undefined) {
     return (

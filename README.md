@@ -1,129 +1,84 @@
-# LoanChain 
+# LoanChain
 
-**Blockchain-Powered Loan Document Verification with Explainable AI**  
-Built on Ethereum Sepolia · MetaMask · Solidity · React + Ethers.js v6 · FastAPI + PyMuPDF + pgmpy
+![Solidity](https://ziadoua.github.io/m3-Markdown-Badges/badges/Solidity/solidity2.svg)
+![React](https://ziadoua.github.io/m3-Markdown-Badges/badges/React/react2.svg)
+![Python](https://ziadoua.github.io/m3-Markdown-Badges/badges/Python/python2.svg)
+![FastAPI](https://ziadoua.github.io/m3-Markdown-Badges/badges/FastAPI/fastapi2.svg)
+[![License: MIT](https://ziadoua.github.io/m3-Markdown-Badges/badges/LicenceMIT/licencemit2.svg)](LICENSE)
 
----
 
-## System Overview
+![Title Card](titlecard.png)
 
-LoanChain pairs a decentralized, tamper-evident blockchain layer with an off-chain explainable AI document verification engine and public IPFS storage:
-1. **Phase 1: Blockchain Infrastructure (Sepolia)**:
-   - Client-side in-browser `keccak256` hashing and Merkle bundle generation.
-   - Strict state machine (`LoanApplication.sol`) and immutable on-chain audit trails.
-   - Institutional trust anchors via accredited issuer attestations (`IssuerRegistry.sol`).
-2. **Phase 2: Classical Explainable AI Verification Layer (`ai-service/`)**:
-   - Layout-aware PDF and image text extraction with OCR fallback.
-   - Versioned, declarative validation templates (`id@version`) specifying expected fields and arithmetic relations.
-   - Deterministic forward-chaining rule engine (FOPL) generating verifiable proof traces.
-   - Forensic signal detection (editing software metadata, font inconsistencies, incremental updates, overlay whiteouts, ELA).
-   - Bayesian risk network (`pgmpy`) computing fraud probability and advisory verdicts (`Approved`, `Borderline`, `Rejected`).
-   - Cryptographic EIP-712 typed-data signing anchored on-chain via `AIAttestation.sol`.
-3. **Phase 2.5: AI-Assisted Loan Affordability & Repayment Capacity Engine**:
-   - Real-time evaluation of borrower net monthly income and existing debt obligations.
-   - Conservative to ceiling (40%–50% FOIR) Safe EMI range calculations and projected Debt-to-Income (DTI) modeling.
-   - Dynamic counter-offer advisory suggesting affordable principal ceilings ($P_{\text{max}}$) and extended loan tenures ($n_{\text{adj}}$ up to 84 months).
-   - Evaluated in Step 3 (Review & Submit) strictly on the borrower's selected documents.
-4. **Public Pinata IPFS Storage & Officer Manual Review Layer**:
-   - Off-chain decentralized storage of document files via Public Pinata IPFS.
-   - Automated background pinning upon registration; only the CID is anchored on-chain.
-   - For non-AI-verified documents, officers are alerted with `Manual Review Required` and inspect original files via one-click **View on IPFS** gateway links before approving.
+LoanChain is a loan application and document verification dApp on Ethereum Sepolia. Applicants hash documents locally in the browser, pin encrypted or raw files to IPFS via Pinata, anchor hashes on-chain, and optionally run automated verification before submitting a loan request. Loan officers review the on-chain attestations, affordability estimates, and IPFS files to approve, counter-offer, or reject applications.
 
-For full specifications and document generation prompts, see [`AI_VERIFICATION_GUIDE.md`](AI_VERIFICATION_GUIDE.md).
+## Repository layout
 
----
+- `contracts/` - Solidity contracts (`IssuerRegistry`, `DocumentRegistry`, `ConsentManager`, `LoanApplication`, `AIAttestation`) targeting Solidity `0.8.19` on Sepolia.
+- `ai-service/` - FastAPI backend that extracts PDF/image text with PyMuPDF (with optional Tesseract OCR fallback), checks YAML rule templates, runs PDF forensics and a `pgmpy` Bayesian risk model, estimates loan affordability/DTI, and signs EIP-712 attestations.
+- `frontend/` - React + Vite client using `ethers` v6 and MetaMask.
+- [TEMPLATES.md](TEMPLATES.md) - Supported document templates, expected labels, and validation rules.
 
-## Project Structure
+## Prerequisites
 
-```
-loanchain_new/
-├── ai-service/             ← Phase 2: Classical Explainable AI Verification Service
-│   ├── app/
-│   │   ├── api/            ← FastAPI endpoints (/verify/document, /verify/bundle, /report, /templates, /ipfs/upload)
-│   │   ├── core/           ← Intake, chain client, extract, rules, forensics, scoring, signing, affordability
-│   │   ├── models/         ← Pydantic schemas (facts, template, result, affordability)
-│   │   └── store/          ← SQLite report persistence (keyed by explanationHash)
-│   ├── templates/          ← Versioned declarative YAML validation templates
-│   ├── tests/              ← 43 automated pytest integration and unit tests
-│   ├── .env.example
-│   └── requirements.txt
-│
-├── contracts/              ← Solidity contracts (deploy via Remix IDE)
-│   ├── IssuerRegistry.sol
-│   ├── DocumentRegistry.sol
-│   ├── ConsentManager.sol
-│   ├── LoanApplication.sol ← State machine with requireAIForDocsVerified gating
-│   ├── AIAttestation.sol   ← Phase 2: EIP-712 attestation verifier & bundle evaluator
-│   └── README.md           ← Remix IDE deployment guide
-│
-├── frontend/               ← React 19 + Vite + Ethers.js v6 frontend
-│   ├── src/
-│   │   ├── components/     ← AIBadge, AIAffordabilityCard, AIVerificationPanel, Header, Sidebar
-│   │   ├── config/         ← ABIs, contract addresses, enum labels (including Aadhaar & PAN)
-│   │   ├── context/        ← Web3Context (MetaMask provider & contracts)
-│   │   ├── hooks/          ← useAIVerification, useBlockchain
-│   │   ├── services/       ← aiService (FastAPI client), pinataService (Public Pinata IPFS)
-│   │   ├── pages/          ← LandingPage, Dashboard, Documents, LoanApplication, Applications, AuditTrail
-│   │   └── index.css       ← Clean fintech design system (slate neutrals, royal blue, custom scrollbars)
-│   ├── .env.example
-│   └── package.json
-│
-├── dummy/                  ← Sample real-world test PDFs (Aarav Mehta & Priya Sharma bundles)
-├── AI_VERIFICATION_GUIDE.md ← Comprehensive AI verification manual, generation guide & IPFS workflow
-└── PROJECT_INFO.md         ← Full architectural and contract documentation
-```
+- MetaMask connected to Ethereum Sepolia testnet
+- Python 3.11+
+- Node.js 18+
+- Optional: Pinata JWT or API key/secret for IPFS pinning (without Pinata credentials, uploads fall back to simulated IPFS URIs in the UI)
 
----
+## Setup
 
-## Quick Start Guide
+### 1. Deploy contracts
 
-### Step 1: Deploy Smart Contracts (Remix IDE)
+Follow [contracts/README.md](contracts/README.md) to deploy the five contracts in order via Remix IDE (`0.8.19`, optimizer enabled with 200 runs), then link `AIAttestation` to `LoanApplication`.
 
-Follow [`contracts/README.md`](contracts/README.md) to compile with Solidity `0.8.19` (200 optimizer runs):
-1. Deploy `IssuerRegistry.sol`
-2. Deploy `DocumentRegistry.sol` (arg: `IssuerRegistry` address)
-3. Deploy `ConsentManager.sol`
-4. Deploy `LoanApplication.sol` (args: `DocumentRegistry` address, `IssuerRegistry` address)
-5. Deploy `AIAttestation.sol` (args: `DocumentRegistry` address, `AI_SIGNER_ADDRESS`)
-6. Link attestation on `LoanApplication`: call `LoanApplication.setAIAttestation(AIAttestation_address)`
-
-### Step 2: Start the AI Verification Microservice
+### 2. Run the AI verification service
 
 ```bash
 cd ai-service
-
-# Create and activate Python 3.11 virtual environment
-uv venv --python 3.11
+python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
 
-# Install pinned dependencies
-uv pip install -r requirements.txt
+pip install -r requirements.txt
+cp .env.example .env
+```
 
-# Run the test suite (43 tests passing)
-pytest
+Generate a development signer keypair and populate `AI_SIGNER_PRIVATE_KEY` in `ai-service/.env`:
 
-# Launch FastAPI service on port 8000
+```bash
+python tools/gen_dev_signer.py
+```
+
+Fill in your Sepolia RPC URL and deployed contract addresses in `ai-service/.env`, then start the API:
+
+```bash
 uvicorn app.main:app --port 8000 --reload
 ```
 
-### Step 3: Start the Frontend Application
+Run tests with:
+
+```bash
+pytest
+```
+
+### 3. Run the frontend
 
 ```bash
 cd frontend
-
-# Install dependencies
 npm install
-
-# Configure environment in frontend/.env
 cp .env.example .env
+```
 
-# (Optional: Add your free Pinata token for live IPFS pinning)
-# VITE_PINATA_JWT=your_pinata_jwt_here
-# VITE_PINATA_GATEWAY=https://gateway.pinata.cloud
+Add the deployed contract addresses (and optional Pinata credentials) to `frontend/.env`, then start the dev server:
 
-# Start Vite development server
+```bash
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. Ensure MetaMask is connected to **Ethereum Sepolia Testnet**.
+The app runs at `http://localhost:5173`.
+
+## License
+
+[MIT](LICENSE)

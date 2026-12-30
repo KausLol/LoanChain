@@ -8,39 +8,34 @@ interface IAIAttestation {
     function bundleVerdict(bytes32[] calldata docIds) external view returns (uint8 verdict, uint256 attestedCount);
 }
 
-/**
- * @title LoanApplication
- * @notice Full loan lifecycle with state machine
- * Loan states: Submitted → DocsVerified → UnderReview → Approved/Rejected/CounterOffered → Disbursed → Repaid
- */
 contract LoanApplication {
     DocumentRegistry public documentRegistry;
     IssuerRegistry public issuerRegistry;
-    address public owner; // bank admin
+    address public owner;
     address public aiAttestation;
     bool public requireAIForDocsVerified;
 
     enum LoanStatus {
-        Submitted,          // 0
-        DocsVerified,       // 1
-        UnderReview,        // 2
-        Approved,           // 3
-        Rejected,           // 4
-        CounterOffered,     // 5
-        Disbursed,          // 6
-        Repaid,             // 7
-        NeedsMoreDocs       // 8
+        Submitted,
+        DocsVerified,
+        UnderReview,
+        Approved,
+        Rejected,
+        CounterOffered,
+        Disbursed,
+        Repaid,
+        NeedsMoreDocs
     }
 
     struct LoanApp {
         uint256 id;
         address applicant;
-        uint256 loanAmount;       // in wei
-        uint256 tenure;           // months
-        uint256 interestRate;     // basis points (e.g., 850 = 8.5%)
+        uint256 loanAmount;
+        uint256 tenure;
+        uint256 interestRate;
         string purpose;
         LoanStatus status;
-        bytes32[] docIds;         // references to DocumentRegistry
+        bytes32[] docIds;
         uint256 submittedAt;
         uint256 updatedAt;
         address assignedOfficer;
@@ -55,11 +50,9 @@ contract LoanApplication {
     mapping(uint256 => LoanApp) private loans;
     mapping(address => uint256[]) public applicantLoans;
 
-    // Officer management
     mapping(address => bool) public officers;
     address[] public officerList;
 
-    // Audit trail for loan state changes
     struct LoanAudit {
         uint256 loanId;
         LoanStatus fromStatus;
@@ -70,7 +63,6 @@ contract LoanApplication {
     }
     LoanAudit[] public loanAuditLog;
 
-    // Events
     event LoanSubmitted(uint256 indexed loanId, address indexed applicant, uint256 amount, uint256 timestamp);
     event LoanStatusChanged(uint256 indexed loanId, LoanStatus indexed from, LoanStatus indexed to, address actor, uint256 timestamp);
     event OfficerAdded(address indexed officer, uint256 timestamp);
@@ -109,8 +101,6 @@ contract LoanApplication {
         officerList.push(msg.sender);
     }
 
-    // ─── Officer Management ───────────────────────────────────────────
-
     function addOfficer(address _officer) external onlyOwner {
         require(!officers[_officer], "LoanApplication: Already officer");
         officers[_officer] = true;
@@ -124,8 +114,6 @@ contract LoanApplication {
         emit OfficerRemoved(_officer, block.timestamp);
     }
 
-    // ─── AI Attestation Integration ───────────────────────────────────
-
     function setAIAttestation(address _aiAttestation) external onlyOwner {
         address old = aiAttestation;
         aiAttestation = _aiAttestation;
@@ -137,11 +125,6 @@ contract LoanApplication {
         emit RequireAIUpdated(_require);
     }
 
-    // ─── Loan Submission ──────────────────────────────────────────────
-
-    /**
-     * @notice Applicant submits a loan application with document references
-     */
     function submitLoan(
         uint256 _amount,
         uint256 _tenure,
@@ -180,8 +163,6 @@ contract LoanApplication {
         _logLoanAudit(loanId, LoanStatus.Submitted, LoanStatus.Submitted, msg.sender, "Loan submitted");
         emit LoanSubmitted(loanId, msg.sender, _amount, block.timestamp);
     }
-
-    // ─── State Transitions ────────────────────────────────────────────
 
     function markDocsVerified(uint256 _loanId) external onlyOfficer validLoan(_loanId) {
         LoanApp storage loan = loans[_loanId];
@@ -265,15 +246,11 @@ contract LoanApplication {
         _changeStatus(_loanId, LoanStatus.Repaid, msg.sender, "Loan repaid");
     }
 
-    // ─── Officer Assignment ───────────────────────────────────────────
-
     function assignOfficer(uint256 _loanId, address _officer) external onlyOwner validLoan(_loanId) {
         require(officers[_officer], "LoanApplication: Not an officer");
         loans[_loanId].assignedOfficer = _officer;
         emit LoanAssigned(_loanId, _officer, block.timestamp);
     }
-
-    // ─── View Functions ───────────────────────────────────────────────
 
     function getLoan(uint256 _loanId) external view returns (
         address applicant, uint256 amount, uint256 tenure, uint256 interestRate,
@@ -310,8 +287,6 @@ contract LoanApplication {
     function getTotalLoans() external view returns (uint256) {
         return loanCounter;
     }
-
-    // ─── Internal ─────────────────────────────────────────────────────
 
     function _changeStatus(uint256 _loanId, LoanStatus _newStatus, address _actor, string memory _note) internal {
         LoanStatus old = loans[_loanId].status;

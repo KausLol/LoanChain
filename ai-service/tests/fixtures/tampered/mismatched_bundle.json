@@ -1,7 +1,7 @@
 {
   "fixture": "mismatched_bundle",
-  "doc1": "salary1234.pdf (Aarav Mehta, BluePeak)",
-  "doc2": "statement456.pdf (Priya Sharma, NovaByte)",
+  "doc1": "salary_slip (Kavya Nair, LumenArc Systems)",
+  "doc2": "bank_statement (Rohan Verma, Horizon Bank)",
   "expected_bundle_verdict": 2,
   "expected_bundle_reasons": [
     "NAME_MISMATCH",

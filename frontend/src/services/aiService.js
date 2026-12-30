@@ -1,8 +1,5 @@
 import { AI_SERVICE_URL } from "../config/contracts";
 
-/**
- * Checks health, version, and connectivity of the LoanChain AI Verification service.
- */
 export async function checkAIHealth() {
   const resp = await fetch(`${AI_SERVICE_URL}/v1/health`);
   if (!resp.ok) {
@@ -11,9 +8,6 @@ export async function checkAIHealth() {
   return resp.json();
 }
 
-/**
- * Lists all declarative validation templates currently active in the service.
- */
 export async function getAITemplates() {
   const resp = await fetch(`${AI_SERVICE_URL}/v1/templates`);
   if (!resp.ok) {
@@ -22,9 +16,6 @@ export async function getAITemplates() {
   return resp.json();
 }
 
-/**
- * Fetches an immutable, persisted explanation report by explanation hash.
- */
 export async function getAIReport(explanationHash) {
   const resp = await fetch(`${AI_SERVICE_URL}/v1/report/${explanationHash}`);
   if (!resp.ok) {
@@ -34,16 +25,6 @@ export async function getAIReport(explanationHash) {
   return resp.json();
 }
 
-/**
- * Verifies a single registered document file against its on-chain registration.
- *
- * @param {Object} params
- * @param {File|Blob} params.file The document file (PDF, PNG, JPG)
- * @param {string} params.docId The 0x-prefixed 32-byte on-chain document ID
- * @param {number} params.docType Integer enum (0=Salary Slip, 1=Bank Statement, 2=ID Card, etc.)
- * @param {boolean} [params.skipChainCheck=false] Set true only in offline dev mode
- * @returns {Promise<Object>} VerificationResult with verdict, confidence, checks, signals, attestation, and signature
- */
 export async function verifyDocument({ file, docId, docType, skipChainCheck = false }) {
   const formData = new FormData();
   formData.append("file", file);
@@ -69,17 +50,6 @@ export async function verifyDocument({ file, docId, docType, skipChainCheck = fa
   return data;
 }
 
-/**
- * Verifies an entire loan document bundle executing cross-document reconciliation rules.
- *
- * @param {Object} params
- * @param {Array<File|Blob>} params.files Array of document files
- * @param {Array<string>} params.docIds Array of on-chain document IDs
- * @param {Array<number>} params.docTypes Array of document types
- * @param {number|null} [params.loanId=null] Optional loan ID
- * @param {boolean} [params.skipChainCheck=false]
- * @returns {Promise<Object>} BundleResult with suggested action and cross-document check traces
- */
 export async function verifyDocumentBundle({
   files,
   docIds,
@@ -126,10 +96,6 @@ export async function verifyDocumentBundle({
   return data;
 }
 
-/**
- * Performs AI-assisted loan affordability, DTI, and repayment capacity analysis.
- * Advisory recommendation only: Human officer remains authoritative.
- */
 export async function analyzeAffordability({
   docIds = null,
   monthlyIncome = null,

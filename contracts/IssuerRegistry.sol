@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-/**
- * @title IssuerRegistry
- * @notice Manages trusted document issuers (employers, banks) who can attest documents
- * @dev Only the contract owner (admin/bank) can add or revoke issuers
- */
 contract IssuerRegistry {
     address public owner;
 
     struct Issuer {
         string name;
-        string issuerType; // "employer" | "bank" | "government"
+        string issuerType;
         bool isActive;
         uint256 registeredAt;
         address registeredBy;

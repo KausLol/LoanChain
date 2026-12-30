@@ -24,7 +24,6 @@ export function Web3Provider({ children }) {
   const [connecting, setConnecting] = useState(false);
   const [error, setError]           = useState(null);
 
-  // ── Contract instances ─────────────────────────────────────────────────────
   const getContracts = useCallback((signerOrProvider) => {
     const s = signerOrProvider;
     return {
@@ -36,7 +35,6 @@ export function Web3Provider({ children }) {
     };
   }, []);
 
-  // ── Switch to Sepolia ──────────────────────────────────────────────────────
   const switchToSepolia = useCallback(async () => {
     try {
       await window.ethereum.request({
@@ -55,7 +53,6 @@ export function Web3Provider({ children }) {
     }
   }, []);
 
-  // ── Resolve roles ──────────────────────────────────────────────────────────
   const resolveRoles = useCallback(async (address, signerInstance) => {
     try {
       const c = getContracts(signerInstance);
@@ -68,12 +65,11 @@ export function Web3Provider({ children }) {
       setIsOfficer(officerStatus);
       setIsIssuer(issuerStatus);
     } catch {
-      // contracts might not be deployed yet
+
       setIsOwner(false); setIsOfficer(false); setIsIssuer(false);
     }
   }, [getContracts]);
 
-  // ── Connect wallet ─────────────────────────────────────────────────────────
   const connectWallet = useCallback(async () => {
     setError(null);
     if (!window.ethereum) {
@@ -95,7 +91,6 @@ export function Web3Provider({ children }) {
       setChainId(network.chainId.toString());
       await resolveRoles(addr, signerInstance);
 
-      // Listen for account/chain changes
       window.ethereum.on("accountsChanged", async (accs) => {
         if (accs.length === 0) { disconnect(); return; }
         const newSigner = await browserProvider.getSigner();

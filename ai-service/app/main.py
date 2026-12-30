@@ -10,7 +10,6 @@ from slowapi.errors import RateLimitExceeded
 from app.config import settings
 from app.api.endpoints import router as api_router
 
-# Configure secure structured logging (zero raw content, zero unmasked PII)
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -28,7 +27,6 @@ app = FastAPI(
 )
 app.state.limiter = limiter
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.cors_origin, "http://localhost:5173", "http://127.0.0.1:5173"],
@@ -37,7 +35,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Global error handlers ensuring standardized {error: {code, message}} responses
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     if isinstance(exc.detail, dict) and "error" in exc.detail:
@@ -46,7 +43,6 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
         status_code=exc.status_code,
         content={"error": {"code": "HTTP_ERROR", "message": str(exc.detail)}},
     )
-
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -58,7 +54,6 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         content={"error": {"code": "UNPROCESSABLE_ENTITY", "message": msg}},
     )
 
-
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
     logger.error(f"Internal error processing {request.url.path}: {str(exc)}")
@@ -66,7 +61,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"error": {"code": "INTERNAL_SERVER_ERROR", "message": "An internal service error occurred."}},
     )
-
 
 @app.exception_handler(RateLimitExceeded)
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
@@ -80,10 +74,7 @@ async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
         },
     )
 
-
-# Register API v1 routes
 app.include_router(api_router, prefix="/v1")
-
 
 if __name__ == "__main__":
     import uvicorn

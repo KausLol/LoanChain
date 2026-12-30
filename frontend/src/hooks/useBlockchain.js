@@ -1,25 +1,16 @@
 import { useState, useCallback } from "react";
 import { ethers } from "ethers";
 
-/**
- * Compute the keccak256 hash of a file using browser's SubtleCrypto + ethers
- */
 export async function hashFile(file) {
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   return ethers.keccak256(bytes);
 }
 
-/**
- * Generate a random salt (bytes32)
- */
 export function generateSalt() {
   return ethers.hexlify(ethers.randomBytes(32));
 }
 
-/**
- * Build a simple Merkle root over an array of bytes32 hashes
- */
 export function computeMerkleRoot(hashes) {
   if (hashes.length === 0) return ethers.ZeroHash;
   if (hashes.length === 1) return hashes[0];
@@ -36,9 +27,6 @@ export function computeMerkleRoot(hashes) {
   return layer[0];
 }
 
-/**
- * Custom hook for document operations
- */
 export function useDocuments(contracts) {
   const [loading, setLoading] = useState(false);
   const [txHash, setTxHash]   = useState(null);
@@ -60,7 +48,7 @@ export function useDocuments(contracts) {
       );
       setTxHash(tx.hash);
       const receipt = await tx.wait();
-      // Extract docId from event
+
       const iface = contracts.documentRegistry.interface;
       const event = receipt.logs
         .map(l => { try { return iface.parseLog(l); } catch { return null; } })
@@ -143,9 +131,6 @@ export function useDocuments(contracts) {
   return { uploadDocument, verifyDocumentIntegrity, getMyDocuments, getDocument, loading, txHash, error };
 }
 
-/**
- * Custom hook for loan operations
- */
 export function useLoans(contracts) {
   const [loading, setLoading] = useState(false);
   const [txHash, setTxHash]   = useState(null);
@@ -260,7 +245,6 @@ export function useLoans(contracts) {
     }
   }, [contracts]);
 
-  // Officer actions
   const officerAction = useCallback(async (action, ...args) => {
     clearState();
     try {

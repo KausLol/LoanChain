@@ -17,32 +17,24 @@ from app.core.validators import (
     mask_account_number,
 )
 
-
 def extract_fields_and_tables(
     extraction: ExtractionResult,
     template: TemplateSchema,
 ) -> Tuple[Dict[str, ExtractedField], Dict[str, ExtractedTable]]:
-    """
-    Extracts structured fields and tables using template declarative specs.
-    Handles label aliases, multi-line values, format normalization, and PII masking.
-    """
     full_text = extraction.full_text
     raw_lines = [line_str.strip() for line_str in full_text.splitlines() if line_str.strip()]
     fields: Dict[str, ExtractedField] = {}
     tables: Dict[str, ExtractedTable] = {}
 
-    # 1. Extract defined fields
     for field_name, spec in template.fields.items():
         extracted = _extract_single_field(field_name, spec, raw_lines, full_text)
         if extracted:
             fields[field_name] = extracted
 
-    # 2. Extract defined tables (Earnings, Deductions, Bank Transactions)
     if template.docType == "SalarySlip":
         earnings_table, deductions_table = _extract_salary_tables(raw_lines)
         if earnings_table:
             tables["earnings"] = earnings_table
-            # If gross_earnings was not captured by field aliases, use table total
             if "gross_earnings" not in fields and earnings_table.total_amount:
                 fields["gross_earnings"] = ExtractedField(
                     name="gross_earnings",
@@ -67,46 +59,36 @@ def extract_fields_and_tables(
 
     return fields, tables
 
-
 def _extract_single_field(
     name: str,
     spec: FieldSpec,
     lines: List[str],
     full_text: str,
 ) -> Optional[ExtractedField]:
-    """Locates and parses a field based on its aliases and type."""
     raw_val = None
 
-    # Search through lines for alias match
     for alias in spec.aliases:
         alias_clean = alias.strip()
-        # Case A: Same line: alias followed by optional colon/dash and value
         same_line_pat = re.compile(
             rf"(?:^|[•\*\?]\s*){re.escape(alias_clean)}\s*[:\-\—\=]?\s*(.+)$",
             re.IGNORECASE,
         )
-        # Case B: Multi-line: line consists solely of the alias (with optional bullet/colon)
         label_only_pat = re.compile(
             rf"(?:^|[•\*\?]\s*){re.escape(alias_clean)}\s*[:\-\—\=]?\s*$",
             re.IGNORECASE,
         )
 
         for idx, line in enumerate(lines):
-            # Check same line
             m = same_line_pat.search(line)
             if m:
                 cand = m.group(1).strip()
-                # Clean leading bullets
                 cand = re.sub(r"^[•\*\?\-]\s*", "", cand)
-                # If cand is not empty, use it
                 if cand:
                     raw_val = cand
                     break
 
-            # Check label on line idx, value on line idx+1
             if label_only_pat.search(line) and idx + 1 < len(lines):
                 next_line = lines[idx + 1].strip()
-                # Ensure next line is not a section header or bullet
                 if next_line and not any(kw in next_line.lower() for kw in ["earnings", "deductions", "component", "details"]):
                     cand = re.sub(r"^[•\*\?\-]\s*", "", next_line)
                     if cand:
@@ -116,7 +98,6 @@ def _extract_single_field(
         if raw_val:
             break
 
-    # If regex was specified in template and not found by alias
     if not raw_val and spec.regex:
         m = re.search(spec.regex, full_text)
         if m:
@@ -125,7 +106,6 @@ def _extract_single_field(
     if not raw_val:
         return None
 
-    # Normalization and masking based on spec.type
     norm_val = raw_val
     masked_val = raw_val
 
@@ -161,9 +141,7 @@ def _extract_single_field(
         page=1,
     )
 
-
 def _extract_salary_tables(lines: List[str]) -> Tuple[ExtractedTable, ExtractedTable]:
-    """Extracts Earnings and Deductions line items from a salary slip."""
     earnings_rows: List[ExtractedTableRow] = []
     deductions_rows: List[ExtractedTableRow] = []
 
@@ -185,7 +163,6 @@ def _extract_salary_tables(lines: List[str]) -> Tuple[ExtractedTable, ExtractedT
             current_section = None
 
         if current_section:
-            # Case 1: Component and amount on same line: "Basic Salary ₹25,000"
             m_same = re.match(r"^([^\d₹]+?)\s+([₹RsINR\.\d,]+)$", line)
             if m_same:
                 comp_name = m_same.group(1).strip()
@@ -199,8 +176,6 @@ def _extract_salary_tables(lines: List[str]) -> Tuple[ExtractedTable, ExtractedT
                 i += 1
                 continue
 
-            # Case 2: Component on line i, Amount on line i+1:
-            # line i = "Travel Allowance", line i+1 = "₹2,000"
             if i + 1 < len(lines):
                 next_line = lines[i + 1]
                 amt_next = normalize_money(next_line)
@@ -224,9 +199,7 @@ def _extract_salary_tables(lines: List[str]) -> Tuple[ExtractedTable, ExtractedT
     t_deductions = ExtractedTable(name="deductions", rows=deductions_rows, total_amount=deductions_total)
     return t_earnings, t_deductions
 
-
 def _extract_bank_transactions(lines: List[str]) -> ExtractedTable:
-    """Extracts bank statement transaction table rows."""
     rows: List[ExtractedTableRow] = []
     in_table = False
 

@@ -1,58 +1,37 @@
-# LoanChain Smart Contracts — Remix IDE Deployment Guide
+# LoanChain Smart Contracts
 
-## Contract Deployment Order
+Deployment guide for Remix IDE on Ethereum Sepolia Testnet (`chainId: 11155111`).
 
-Deploy in this exact order on **Ethereum Sepolia Testnet**:
+## Compiler settings
 
-### Step 1: Deploy `IssuerRegistry.sol`
-- No constructor arguments needed
-- Copy the deployed contract address → call it `ISSUER_REGISTRY_ADDRESS`
+- Solidity version: `0.8.19`
+- Optimization: enabled, `200` runs
 
-### Step 2: Deploy `DocumentRegistry.sol`
-- Constructor argument: `ISSUER_REGISTRY_ADDRESS`
-- Copy the deployed contract address → call it `DOC_REGISTRY_ADDRESS`
+## Deployment order
 
-### Step 3: Deploy `ConsentManager.sol`
-- No constructor arguments needed
+1. `IssuerRegistry.sol` (no constructor arguments) -> `ISSUER_REGISTRY_ADDRESS`
+2. `DocumentRegistry.sol` (`ISSUER_REGISTRY_ADDRESS`) -> `DOC_REGISTRY_ADDRESS`
+3. `ConsentManager.sol` (no constructor arguments) -> `CONSENT_MANAGER_ADDRESS`
+4. `LoanApplication.sol` (`DOC_REGISTRY_ADDRESS`, `ISSUER_REGISTRY_ADDRESS`) -> `LOAN_APPLICATION_ADDRESS`
+5. `AIAttestation.sol` (`DOC_REGISTRY_ADDRESS`, `AI_SIGNER_ADDRESS`) -> `AI_ATTESTATION_ADDRESS`
+   - `AI_SIGNER_ADDRESS` is the public address corresponding to `AI_SIGNER_PRIVATE_KEY` in `ai-service/.env`.
 
-### Step 4: Deploy `LoanApplication.sol`
-- Constructor arguments: `DOC_REGISTRY_ADDRESS`, `ISSUER_REGISTRY_ADDRESS`
-- Copy the deployed contract address → call it `LOAN_APPLICATION_ADDRESS`
+## Post-deployment configuration
 
-### Step 5: Deploy `AIAttestation.sol` (Phase 2 AI Verification Layer)
-- Constructor arguments: `DOC_REGISTRY_ADDRESS`, `AI_SIGNER_ADDRESS`
-  - `DOC_REGISTRY_ADDRESS`: The deployed address from Step 2
-  - `AI_SIGNER_ADDRESS`: The Ethereum address of the AI service signer key (from `ai-service/.env` `AI_SIGNER_PRIVATE_KEY`)
-- Copy the deployed contract address → call it `AI_ATTESTATION_ADDRESS`
+1. Register trusted document issuers via `IssuerRegistry.addIssuer(address, name, type)`.
+2. Register loan officers via `LoanApplication.addOfficer(address)`.
+3. Link `AIAttestation` on `LoanApplication` by calling `LoanApplication.setAIAttestation(AI_ATTESTATION_ADDRESS)`.
+4. Optional: call `LoanApplication.setRequireAIForDocsVerified(true)` to block `markDocsVerified` unless every attached document has a non-rejected on-chain AI attestation.
 
-## Initial Setup (Post Deployment)
+## Frontend environment variables
 
-1. **Add document issuers** via `IssuerRegistry.addIssuer(address, name, type)`
-2. **Add bank officers** via `LoanApplication.addOfficer(address)`
-3. **Link AI Attestation to Loan Application** (Phase 2):
-   - Call `LoanApplication.setAIAttestation(AI_ATTESTATION_ADDRESS)`
-   - *(Optional)* Enable strict AI enforcement: `LoanApplication.setRequireAIForDocsVerified(true)`
-     *(When true, officers cannot mark documents verified unless every document has an approved/borderline AI attestation)*
+Add the deployed addresses to `frontend/.env`:
 
-## Key Addresses to Save (add to frontend .env)
 ```env
-# Phase 1 Contracts
 VITE_ISSUER_REGISTRY=<deployed address>
 VITE_DOC_REGISTRY=<deployed address>
 VITE_CONSENT_MANAGER=<deployed address>
 VITE_LOAN_APPLICATION=<deployed address>
-
-# Phase 2 AI Attestation & Service
 VITE_AI_ATTESTATION=<deployed address>
 VITE_AI_SERVICE_URL=http://localhost:8000
 ```
-*(Note: Legacy Create-React-App `REACT_APP_*` prefixes can also be mirrored if using an alternative bundler).*
-
-## Network Settings
-- Network: Sepolia Testnet
-- Chain ID: 11155111
-- RPC: https://sepolia.infura.io/v3/YOUR_KEY
-
-## Solidity Version
-- Compiler: `0.8.19`
-- Optimization: Enabled (200 runs)

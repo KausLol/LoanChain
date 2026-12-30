@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 
-
 class ReportStore:
     def __init__(self, db_path: Optional[Path] = None):
         if db_path is None:
@@ -110,6 +109,5 @@ class ReportStore:
                 (limit,),
             )
             return [dict(r) for r in cur.fetchall()]
-
 
 report_store = ReportStore()

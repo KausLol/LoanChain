@@ -22,7 +22,7 @@ export default function Header({ setPage }) {
 
   return (
     <header className="top-header">
-      {/* Brand logo */}
+
       <div className="brand-section" onClick={() => setPage("dashboard")}>
         <div className="brand-logo-icon">
           <CubeLogo size={26} color="#111827" />
@@ -30,16 +30,14 @@ export default function Header({ setPage }) {
         <span className="brand-title">LoanChain</span>
       </div>
 
-      {/* Right controls matching reference image */}
       <div className="header-right">
-        {/* Network indicator pill */}
+
         <div className="network-pill">
           <span className="network-dot" />
           <span>Sepolia Testnet</span>
           <ChevronDown size={14} color="#6b7280" />
         </div>
 
-        {/* Wallet pill or Connect button */}
         {account ? (
           <div style={{ position: "relative" }}>
             <div

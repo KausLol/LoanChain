@@ -5,7 +5,6 @@ from eth_hash.auto import keccak
 from app.models.facts import RuleEvaluation, ForensicSignal
 from app.models.result import VerificationResult, VerdictEnum
 
-# Reason Code Registry: Dual-audience messages
 REASON_CODES = {
     "HASH_MISMATCH": {
         "applicant": "The uploaded file does not match the cryptographic hash registered on the blockchain.",
@@ -73,9 +72,7 @@ REASON_CODES = {
     },
 }
 
-
 class CustomJSONEncoder(json.JSONEncoder):
-    """Encodes Decimals, sets, and special types deterministically."""
 
     def default(self, obj):
         if isinstance(obj, Decimal):
@@ -84,18 +81,13 @@ class CustomJSONEncoder(json.JSONEncoder):
             return sorted(list(obj))
         return super().default(obj)
 
-
 def canonical_json(data: Any) -> str:
-    """Serializes data into canonical JSON (sorted keys, no whitespace, UTF-8)."""
     return json.dumps(data, sort_keys=True, separators=(",", ":"), cls=CustomJSONEncoder)
 
-
 def compute_explanation_hash(report_dict: Dict[str, Any]) -> str:
-    """Computes keccak256 hash of canonical JSON report."""
     canonical_bytes = canonical_json(report_dict).encode("utf-8")
     digest = keccak(canonical_bytes)
     return "0x" + digest.hex()
-
 
 def generate_explanation_report(
     doc_id: str,
@@ -108,12 +100,10 @@ def generate_explanation_report(
     signals: List[ForensicSignal],
     fields: Dict[str, Any],
 ) -> VerificationResult:
-    """Builds a structured explainable result with dual-audience summaries."""
     reason_codes = []
     applicant_points = []
     technical_points = []
 
-    # 1. Collect failed checks
     for ev in evaluations:
         if not ev.passed:
             code = ev.reason_code or "FAILED_CHECK"
@@ -128,7 +118,6 @@ def generate_explanation_report(
             applicant_points.append(rc_info["applicant"])
             technical_points.append(f"[{ev.rule_id}] {rc_info['officer']} ({ev.premise_trace})")
 
-    # 2. Collect high/medium forensic signals
     for sig in signals:
         if sig.severity in ("high", "medium"):
             reason_codes.append(sig.code)
@@ -160,7 +149,6 @@ def generate_explanation_report(
 
     technical_trace = "\n".join(technical_points) if technical_points else "All automated invariant rules satisfied."
 
-    # Build report dict for canonical hashing
     report_dict = {
         "doc_id": doc_id,
         "doc_hash": doc_hash,

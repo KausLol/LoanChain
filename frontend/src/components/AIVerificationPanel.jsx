@@ -16,11 +16,8 @@ import AIBadge from "./AIBadge";
 import { useAIVerification } from "../hooks/useAIVerification";
 import { DOC_TYPE_LABELS } from "../config/contracts";
 
-/**
- * Interactive AI Document Verification & On-Chain Attestation Panel.
- */
 export default function AIVerificationPanel({
-  doc, // { id, docHash, docType, status, issuer }
+  doc,
   contracts,
   onAnchored = () => {},
   onClose = () => {},
@@ -78,7 +75,7 @@ export default function AIVerificationPanel({
 
   return (
     <div className="card" style={{ padding: "20px", marginTop: "16px" }}>
-      {/* Header */}
+
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <div
@@ -109,7 +106,6 @@ export default function AIVerificationPanel({
         {result && <AIBadge verdict={result.verdict} confidenceBps={result.confidence_bps} />}
       </div>
 
-      {/* Target Doc Metadata */}
       <div
         style={{
           background: "#f8fafc",
@@ -133,7 +129,6 @@ export default function AIVerificationPanel({
         </div>
       </div>
 
-      {/* Error Alert */}
       {error && (
         <div className="alert-box error" style={{ marginBottom: "16px" }}>
           <XCircle size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
@@ -146,7 +141,6 @@ export default function AIVerificationPanel({
         </div>
       )}
 
-      {/* State 1: File Selection & Local Re-hash */}
       {status === "idle" && (
         <div>
           <input
@@ -170,7 +164,6 @@ export default function AIVerificationPanel({
         </div>
       )}
 
-      {/* State 2: Hashing or Analyzing */}
       {(status === "hashing" || status === "analyzing") && (
         <div style={{ textAlign: "center", padding: "28px 16px" }}>
           <RefreshCw size={26} className="spinner-icon" style={{ color: "#2563eb", margin: "0 auto 12px" }} />
@@ -185,10 +178,9 @@ export default function AIVerificationPanel({
         </div>
       )}
 
-      {/* State 3: Result Display */}
       {result && (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          {/* Summary Box */}
+
           <div
             style={{
               background: result.verdict === 0 ? "#f0fdf4" : result.verdict === 1 ? "#fffbeb" : "#fef2f2",
@@ -205,7 +197,6 @@ export default function AIVerificationPanel({
             </p>
           </div>
 
-          {/* Extracted Masked Fields */}
           {result.extracted_fields && Object.keys(result.extracted_fields).length > 0 && (
             <div style={{ background: "#ffffff", border: "1px solid var(--border-color)", borderRadius: "8px", padding: "12px 14px" }}>
               <div style={{ fontWeight: 700, fontSize: "12.5px", color: "var(--text-main)", marginBottom: "8px" }}>
@@ -222,7 +213,6 @@ export default function AIVerificationPanel({
             </div>
           )}
 
-          {/* Deterministic Rule Checks */}
           {result.checks && result.checks.length > 0 && (
             <div style={{ background: "#ffffff", border: "1px solid var(--border-color)", borderRadius: "8px", padding: "12px 14px" }}>
               <div style={{ fontWeight: 700, fontSize: "12.5px", color: "var(--text-main)", marginBottom: "8px" }}>
@@ -271,7 +261,6 @@ export default function AIVerificationPanel({
             </div>
           )}
 
-          {/* Forensic Signals */}
           {result.signals && result.signals.length > 0 && (
             <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: "8px", padding: "12px 14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700, fontSize: "12.5px", color: "#92400e", marginBottom: "8px" }}>
@@ -288,7 +277,6 @@ export default function AIVerificationPanel({
             </div>
           )}
 
-          {/* Technical Trace Collapsible */}
           {result.technical_trace && (
             <div>
               <button
@@ -318,7 +306,6 @@ export default function AIVerificationPanel({
             </div>
           )}
 
-          {/* Anchoring Section */}
           <div style={{ paddingTop: "12px", borderTop: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-main)" }}>
@@ -362,7 +349,6 @@ export default function AIVerificationPanel({
         </div>
       )}
 
-      {/* Consent Modal */}
       {showConsentModal && (
         <div className="modal-backdrop" onClick={() => setShowConsentModal(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "460px" }}>

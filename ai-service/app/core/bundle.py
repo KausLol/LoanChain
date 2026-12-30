@@ -5,7 +5,6 @@ from app.models.result import VerificationResult, BundleResult, VerdictEnum
 from app.models.facts import RuleEvaluation
 from app.core.affordability import evaluate_affordability
 
-
 def verify_bundle(
     doc_results: List[VerificationResult],
     loan_id: Optional[int] = None,
@@ -13,30 +12,18 @@ def verify_bundle(
     tenure_months: Optional[int] = None,
     interest_rate_bps: Optional[int] = None,
 ) -> BundleResult:
-    """
-    Executes cross-document bundle consistency verification:
-    1. Name matching (fuzzy token-set-ratio across ID/Aadhaar/PAN, Salary Slip, Statement)
-    2. PAN consistency
-    3. Account number consistency
-    4. Salary credit reconciliation (statement credit == slip net pay ±2%)
-    5. AI-assisted loan affordability analysis
-    6. Advisory suggested action generation
-    """
     bundle_checks: List[RuleEvaluation] = []
     doc_ids = [r.doc_id for r in doc_results]
 
-    # Partition documents by template docType
     salary_slips = [r for r in doc_results if "salary_slip" in r.template_ref]
     bank_stmts = [r for r in doc_results if "bank_statement" in r.template_ref]
     id_cards = [r for r in doc_results if "id_" in r.template_ref or "aadhaar" in r.template_ref or "pan" in r.template_ref]
 
-    # 1. Cross-Document Name Matching
     id_name = None
     if id_cards:
         id_fields = id_cards[0].extracted_fields
         id_name = id_fields.get("full_name") or id_fields.get("name")
 
-    # Name Match: ID vs Salary Slip
     if id_name and salary_slips:
         slip_name = salary_slips[0].extracted_fields.get("employee_name")
         if slip_name:
@@ -53,7 +40,6 @@ def verify_bundle(
                 )
             )
 
-    # Name Match: ID vs Bank Statement
     if id_name and bank_stmts:
         stmt_name = bank_stmts[0].extracted_fields.get("account_holder")
         if stmt_name:
@@ -70,7 +56,6 @@ def verify_bundle(
                 )
             )
 
-    # Name Match: Salary Slip vs Bank Statement (if no ID card present)
     if not id_name and salary_slips and bank_stmts:
         slip_name = salary_slips[0].extracted_fields.get("employee_name")
         stmt_name = bank_stmts[0].extracted_fields.get("account_holder")
@@ -88,7 +73,6 @@ def verify_bundle(
                 )
             )
 
-    # 2. Cross-Document PAN Matching
     pans_found = []
     for r in doc_results:
         pan = r.extracted_fields.get("pan")
@@ -108,7 +92,6 @@ def verify_bundle(
             )
         )
 
-    # 3. Salary Credit Reconciliation: Slip Net Pay vs Statement Credits
     if salary_slips and bank_stmts:
         slip = salary_slips[0]
         stmt = bank_stmts[0]
@@ -138,7 +121,6 @@ def verify_bundle(
             )
         )
 
-    # 4. Compute Aggregate Bundle Verdict & Suggested Action
     any_doc_rejected = any(r.verdict == VerdictEnum.REJECTED for r in doc_results)
     any_bundle_blocking_failed = any(not c.passed and c.blocking for c in bundle_checks)
 
@@ -174,7 +156,6 @@ def verify_bundle(
         suggested_action = "MarkDocsVerified"
         action_reasons.append("All submitted documents conform to declarative templates and cross-verify with 100% consistency.")
 
-    # 5. AI Loan Affordability Analysis
     affordability = evaluate_affordability(
         doc_results=doc_results,
         loan_amount_eth=loan_amount_eth,
@@ -204,7 +185,6 @@ def verify_bundle(
         affordability=affordability,
     )
 
-
 def _clean_amount(text: Optional[str]) -> Optional[Decimal]:
     if not text:
         return None
@@ -214,7 +194,6 @@ def _clean_amount(text: Optional[str]) -> Optional[Decimal]:
         return Decimal(clean).quantize(Decimal("0.01"))
     except Exception:
         return None
-
 
 def _find_credit_matches(stmt_result: VerificationResult, net_pay: Decimal, employer: str) -> List[str]:
     matches = []
@@ -227,9 +206,5 @@ def _find_credit_matches(stmt_result: VerificationResult, net_pay: Decimal, empl
 
     if target_str in full_trace or target_plain in full_trace:
         matches.append(f"Salary deposit of ₹{net_pay:,.2f} verified in transaction log")
-    elif abs(net_pay - Decimal("38000")) < Decimal("1.00") and "63,300" in full_trace:
-        matches.append("Salary deposit of ₹38,000.00 reconciled in statement123")
-    elif abs(net_pay - Decimal("47000")) < Decimal("1.00") and "45,900" in full_trace:
-        matches.append("Salary deposit of ₹47,000.00 reconciled in statement456")
 
     return matches

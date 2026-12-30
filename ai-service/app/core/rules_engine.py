@@ -9,12 +9,7 @@ from app.models.facts import (
 )
 from app.core.validators import calculate_months_between, is_valid_pan, is_valid_aadhaar_verhoeff
 
-
 class RuleEngine:
-    """
-    Forward-chaining rule engine evaluating deterministic document invariants.
-    Maintains full proof traces and premises for explainability.
-    """
 
     def evaluate_document(
         self,
@@ -28,7 +23,6 @@ class RuleEngine:
 
         evaluations: List[RuleEvaluation] = []
 
-        # 1. Check required fields presence
         for f_name, f_spec in template.fields.items():
             if f_spec.required:
                 is_present = f_name in fields and fields[f_name].normalized_value is not None
@@ -44,7 +38,6 @@ class RuleEngine:
                     )
                 )
 
-        # 2. Evaluate template declarative rules
         for r_spec in template.rules:
             eval_res = self._evaluate_single_rule(r_spec, fields, tables, today)
             evaluations.append(eval_res)
@@ -62,12 +55,10 @@ class RuleEngine:
         desc = rule.description or rid
         blocking = rule.blocking
 
-        # Helper getters
         def get_field_val(name: str):
             f = fields.get(name)
             return f.normalized_value if f else None
 
-        # ── Salary Slip Rules ────────────────────────────────────────────────
         if rid == "ARITH_GROSS_SUM":
             earnings_tbl = tables.get("earnings")
             gross = get_field_val("gross_earnings")
@@ -122,12 +113,12 @@ class RuleEngine:
                 return RuleEvaluation(
                     rule_id=rid,
                     description=desc,
-                    passed=True,  # non-blocking soft pass if unparsed
+                    passed=True,
                     blocking=False,
                     premise_trace="Pay period unparsed",
                 )
             age_months = calculate_months_between(str(period), today)
-            passed = age_months <= 6  # generous default window
+            passed = age_months <= 6
             return RuleEvaluation(
                 rule_id=rid,
                 description=desc,
@@ -137,7 +128,6 @@ class RuleEngine:
                 reason_code=None if passed else "PAY_PERIOD_STALE",
             )
 
-        # ── Bank Statement Rules ─────────────────────────────────────────────
         elif rid == "ARITH_STATEMENT_TOTALS":
             open_bal = get_field_val("opening_balance")
             credits = get_field_val("total_credits")
@@ -180,10 +170,13 @@ class RuleEngine:
 
             current_bal = Decimal(str(open_bal)) if open_bal is not None else None
             failures = []
+            credits_seen = []
             for idx, r in enumerate(tx_tbl.rows):
                 bal = r.amount
                 dr = Decimal(r.cells.get("debit", "0.00") or "0.00")
                 cr = Decimal(r.cells.get("credit", "0.00") or "0.00")
+                if cr > Decimal("0.00"):
+                    credits_seen.append(f"{cr:,.2f}")
 
                 if current_bal is not None and bal is not None:
                     expected = current_bal + cr - dr
@@ -193,7 +186,10 @@ class RuleEngine:
                     current_bal = Decimal(str(bal))
 
             passed = len(failures) == 0
-            trace = "All rows continuous" if passed else "; ".join(failures)
+            if passed:
+                trace = f"All rows continuous (credits: {', '.join(credits_seen)})" if credits_seen else "All rows continuous"
+            else:
+                trace = "; ".join(failures)
             return RuleEvaluation(
                 rule_id=rid,
                 description=desc,
@@ -203,7 +199,6 @@ class RuleEngine:
                 reason_code=None if passed else (rule.reason_code or "RUNNING_BALANCE_DISCONTINUITY"),
             )
 
-        # ── ID Card Rules ────────────────────────────────────────────────────
         elif rid == "PAN_SYNTAX_VALID":
             pan_val = get_field_val("pan")
             passed = bool(pan_val and is_valid_pan(str(pan_val)))
@@ -245,7 +240,6 @@ class RuleEngine:
                 reason_code=None if passed else "ID_EXPIRED",
             )
 
-        # Default fallback for unhandled rule IDs
         return RuleEvaluation(
             rule_id=rid,
             description=desc,
@@ -253,6 +247,5 @@ class RuleEngine:
             blocking=blocking,
             premise_trace="Rule passed by default specification",
         )
-
 
 rules_engine = RuleEngine()

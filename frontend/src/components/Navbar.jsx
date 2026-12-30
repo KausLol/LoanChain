@@ -39,7 +39,7 @@ export default function Navbar({ page, setPage }) {
   return (
     <nav className="navbar">
       <div className="navbar-inner">
-        {/* Brand */}
+
         <div className="navbar-brand" style={{ cursor: "pointer" }} onClick={() => setPage("home")}>
           <div className="brand-logo">
             <Link2 size={16} color="white" />
@@ -47,7 +47,6 @@ export default function Navbar({ page, setPage }) {
           <span className="brand-name">LoanChain</span>
         </div>
 
-        {/* Links */}
         <div className="navbar-links">
           {navLinks.map((l) => (
             <button
@@ -60,7 +59,6 @@ export default function Navbar({ page, setPage }) {
           ))}
         </div>
 
-        {/* Right section */}
         <div className="navbar-right">
           {account ? (
             <>

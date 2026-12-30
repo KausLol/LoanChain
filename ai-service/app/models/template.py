@@ -1,23 +1,19 @@
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
-
 class FieldSpec(BaseModel):
     aliases: List[str] = Field(default_factory=list)
     type: str = Field(description="name, text, month, date, pan, aadhaar, account, money, words, id")
     required: bool = False
     regex: Optional[str] = None
 
-
 class TableSpec(BaseModel):
     header_aliases: List[str] = Field(default_factory=list)
     amount_column: str = "Amount"
 
-
 class ToleranceSpec(BaseModel):
     abs: Optional[float] = None
     pct: Optional[float] = None
-
 
 class RuleSpec(BaseModel):
     id: str
@@ -27,13 +23,11 @@ class RuleSpec(BaseModel):
     tolerance: Optional[ToleranceSpec] = None
     reason_code: Optional[str] = None
 
-
 class ForensicsSpec(BaseModel):
     expected_producers_hint: Optional[List[str]] = None
     flag_editor_producers: bool = True
     require_single_revision: bool = True
     check_font_uniformity: bool = True
-
 
 class TemplateSchema(BaseModel):
     id: str

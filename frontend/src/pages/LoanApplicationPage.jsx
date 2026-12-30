@@ -48,14 +48,12 @@ export default function LoanApplicationPage({ setPage }) {
     customPurpose: "",
   });
 
-  // Calculate advisory loan affordability based on selected parameters & documents
   useEffect(() => {
     let active = true;
     const amt = parseFloat(form.amount);
     const ten = parseInt(form.tenure);
     const rate = parseInt(form.interestRate) || 850;
 
-    // Only analyze affordability if documents are actually selected
     if (!amt || amt <= 0 || !ten || ten <= 0 || !selectedDocs || selectedDocs.length === 0) {
       setAffordability(null);
       setAffordabilityLoading(false);
@@ -117,7 +115,7 @@ export default function LoanApplicationPage({ setPage }) {
         );
       }
       setMyDocs(enriched);
-      // User selects documents in Step 2; do not pre-select automatically on initial load
+
     });
   }, [contracts, account, getMyDocuments]);
 
@@ -190,7 +188,6 @@ export default function LoanApplicationPage({ setPage }) {
         </p>
       </div>
 
-      {/* Stepper */}
       <div
         style={{
           display: "flex",
@@ -290,7 +287,6 @@ export default function LoanApplicationPage({ setPage }) {
         </div>
       )}
 
-      {/* Step 1: Loan Details */}
       {step === 1 && (
         <div className="card">
           <h2 className="card-title" style={{ marginBottom: "16px" }}>Loan Parameters</h2>
@@ -365,7 +361,6 @@ export default function LoanApplicationPage({ setPage }) {
             </div>
           )}
 
-          {/* EMI Estimate Box */}
           <div
             style={{
               background: "#f8fafc",
@@ -401,7 +396,6 @@ export default function LoanApplicationPage({ setPage }) {
         </div>
       )}
 
-      {/* Step 2: Attach Documents */}
       {step === 2 && (
         <div className="card">
           <div className="card-title-row">
@@ -523,7 +517,6 @@ export default function LoanApplicationPage({ setPage }) {
         </div>
       )}
 
-      {/* Step 3: Review & Submit */}
       {step === 3 && (
         <div className="card">
           <h2 className="card-title" style={{ marginBottom: "16px" }}>Review & Submit to Sepolia</h2>
@@ -551,7 +544,6 @@ export default function LoanApplicationPage({ setPage }) {
             </div>
           </div>
 
-          {/* Selected Documents Breakdown */}
           {selectedDocs.length > 0 && (
             <div style={{ marginBottom: "16px", padding: "12px", background: "#f8fafc", borderRadius: "6px", border: "1px solid var(--border-color)" }}>
               <div style={{ fontSize: "11px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px" }}>
@@ -591,7 +583,6 @@ export default function LoanApplicationPage({ setPage }) {
             </div>
           )}
 
-          {/* AI Loan Affordability Analysis on Selected Documents */}
           <div style={{ marginBottom: "16px" }}>
             {affordabilityLoading ? (
               <div style={{ padding: "18px", textAlign: "center", background: "#f8fafc", borderRadius: "6px", border: "1px solid var(--border-color)", fontSize: "12.5px", color: "#64748b" }}>

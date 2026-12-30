@@ -1,30 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-/**
- * @title ConsentManager
- * @notice Applicant controls which banks/institutions can access their documents
- */
 contract ConsentManager {
     struct Consent {
-        address grantedTo;     // bank or institution address
-        bytes32[] docIds;      // specific documents consented
-        uint256 expiresAt;     // unix timestamp
+        address grantedTo;
+        bytes32[] docIds;
+        uint256 expiresAt;
         bool isActive;
         uint256 grantedAt;
     }
 
-    // applicant => consentId => Consent
     mapping(address => mapping(bytes32 => Consent)) public consents;
-    // applicant => list of consentIds
+
     mapping(address => bytes32[]) public applicantConsents;
 
     event ConsentGranted(address indexed applicant, address indexed grantedTo, bytes32 consentId, uint256 expiresAt);
     event ConsentRevoked(address indexed applicant, bytes32 consentId, uint256 timestamp);
 
-    /**
-     * @notice Grant time-limited access to a specific bank for specific documents
-     */
     function grantConsent(
         address _grantedTo,
         bytes32[] calldata _docIds,
@@ -49,9 +41,6 @@ contract ConsentManager {
         emit ConsentGranted(msg.sender, _grantedTo, consentId, expiresAt);
     }
 
-    /**
-     * @notice Revoke a previously granted consent
-     */
     function revokeConsent(bytes32 _consentId) external {
         Consent storage consent = consents[msg.sender][_consentId];
         require(consent.isActive, "ConsentManager: Consent not active");
@@ -59,9 +48,6 @@ contract ConsentManager {
         emit ConsentRevoked(msg.sender, _consentId, block.timestamp);
     }
 
-    /**
-     * @notice Check if a bank has valid consent for a document
-     */
     function hasValidConsent(
         address _applicant,
         bytes32 _consentId,

@@ -2,18 +2,16 @@ import io
 from typing import List, Tuple
 from dataclasses import dataclass
 from PIL import Image
-import fitz  # PyMuPDF
-
+import fitz
 
 @dataclass
 class ExtractedWord:
     text: str
-    bbox: Tuple[float, float, float, float]  # (x0, y0, x1, y1)
+    bbox: Tuple[float, float, float, float]
     font: str
     size: float
     page: int
     confidence: float = 1.0
-
 
 @dataclass
 class ExtractedPage:
@@ -21,25 +19,18 @@ class ExtractedPage:
     text: str
     words: List[ExtractedWord]
     fonts: List[str]
-    method: str  # "native" | "ocr"
+    method: str
     mean_confidence: float = 1.0
-
 
 @dataclass
 class ExtractionResult:
     full_text: str
     pages: List[ExtractedPage]
-    method: str  # "native" | "ocr" | "mixed"
+    method: str
     overall_quality: float
     total_characters: int
 
-
 def extract_text_from_pdf(pdf_bytes: bytes) -> ExtractionResult:
-    """
-    Extracts text and layout tokens from PDF bytes.
-    Uses native PyMuPDF text layer with word bounding boxes and font metadata.
-    Falls back to OCR if text is sparse (< 50 characters per page).
-    """
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     pages: List[ExtractedPage] = []
     total_chars = 0
@@ -52,14 +43,13 @@ def extract_text_from_pdf(pdf_bytes: bytes) -> ExtractionResult:
         page = doc[page_idx]
         page_num = page_idx + 1
 
-        # Extract text blocks and spans with font information
         page_text = page.get_text("text")
         words_on_page: List[ExtractedWord] = []
         fonts_seen = set()
 
         text_page = page.get_text("dict")
         for block in text_page.get("blocks", []):
-            if block.get("type") == 0:  # text block
+            if block.get("type") == 0:
                 for line in block.get("lines", []):
                     for span in line.get("spans", []):
                         span_text = span.get("text", "")
@@ -68,7 +58,6 @@ def extract_text_from_pdf(pdf_bytes: bytes) -> ExtractionResult:
                         span_bbox = span.get("bbox", (0, 0, 0, 0))
                         fonts_seen.add(span_font)
 
-                        # Break span into words
                         span_words = span_text.split()
                         if span_words:
                             for w in span_words:
@@ -86,9 +75,7 @@ def extract_text_from_pdf(pdf_bytes: bytes) -> ExtractionResult:
         char_count = len(page_text.strip())
         total_chars += char_count
 
-        # Check if page is image-only / sparse (< 50 chars)
         if char_count < 50:
-            # Attempt OCR fallback on rasterized page
             ocr_text, ocr_words = _ocr_rasterized_page(page, page_num)
             if ocr_text:
                 page_text = ocr_text
@@ -152,9 +139,7 @@ def extract_text_from_pdf(pdf_bytes: bytes) -> ExtractionResult:
         total_characters=total_chars,
     )
 
-
 def extract_text_from_image(image_bytes: bytes) -> ExtractionResult:
-    """Extracts text from PNG or JPEG image bytes using OCR."""
     img = Image.open(io.BytesIO(image_bytes))
     ocr_text, ocr_words = _run_ocr_on_pil_image(img, page_num=1)
     
@@ -176,16 +161,12 @@ def extract_text_from_image(image_bytes: bytes) -> ExtractionResult:
         total_characters=len(ocr_text),
     )
 
-
 def _ocr_rasterized_page(fitz_page, page_num: int) -> Tuple[str, List[ExtractedWord]]:
-    """Rasterizes a PDF page at 300 DPI and runs OCR."""
     pix = fitz_page.get_pixmap(dpi=300)
     img = Image.open(io.BytesIO(pix.tobytes("png")))
     return _run_ocr_on_pil_image(img, page_num)
 
-
 def _run_ocr_on_pil_image(img: Image.Image, page_num: int) -> Tuple[str, List[ExtractedWord]]:
-    """Runs OCR fallback using Tesseract or EasyOCR if available, or returns placeholder."""
     try:
         import pytesseract
         data = pytesseract.image_to_data(img, output_type=pytesseract.Output.DICT)
@@ -219,5 +200,4 @@ def _run_ocr_on_pil_image(img: Image.Image, page_num: int) -> Tuple[str, List[Ex
     except Exception:
         pass
 
-    # If pytesseract is not configured on system, return empty OCR with graceful degradation
     return "", []

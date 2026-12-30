@@ -1,14 +1,7 @@
-"""Generate a development AI signer keypair for LoanChain AI Service.
-
-Outputs the public address and saves or updates .env.
-"""
-
 from pathlib import Path
 from eth_account import Account
 
-
 def generate_dev_signer(env_path: Path = None):
-    # Enable unaudited HD wallet features if needed
     Account.enable_unaudited_hdwallet_features()
     acct = Account.create()
     priv_key = acct.key.hex()
@@ -40,7 +33,6 @@ def generate_dev_signer(env_path: Path = None):
                 f.write(f"\nAI_SIGNER_PRIVATE_KEY={priv_key}\n")
             print(f"Appended AI_SIGNER_PRIVATE_KEY to {env_path}")
     else:
-        # copy from .env.example if exists
         example_path = env_path.parent / ".env.example"
         if example_path.exists():
             content = example_path.read_text(encoding="utf-8")
@@ -55,7 +47,6 @@ def generate_dev_signer(env_path: Path = None):
             print(f"Created {env_path}")
 
     return address, priv_key
-
 
 if __name__ == "__main__":
     generate_dev_signer()

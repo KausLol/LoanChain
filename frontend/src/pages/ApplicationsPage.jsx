@@ -65,7 +65,7 @@ export default function ApplicationsPage({ setPage }) {
   const [actionMsg, setActionMsg] = useState(null);
   const [loanDocIds, setLoanDocIds] = useState([]);
   const [loanDocDetails, setLoanDocDetails] = useState({});
-  const [bundleVerdict, setBundleVerdict] = useState(null); // { verdict, attestedCount }
+  const [bundleVerdict, setBundleVerdict] = useState(null);
   const [strictAIRequired, setStrictAIRequired] = useState(false);
   const [docAttestations, setDocAttestations] = useState({});
   const [bundleFiles, setBundleFiles] = useState([]);
@@ -75,7 +75,6 @@ export default function ApplicationsPage({ setPage }) {
   const [loanAffordability, setLoanAffordability] = useState(null);
   const [loanAffordabilityError, setLoanAffordabilityError] = useState(null);
 
-  // Load document and AI attestation bundle details when selectedLoan changes
   useEffect(() => {
     if (!contracts || !selectedLoan) {
       setLoanDocIds([]);
@@ -99,7 +98,6 @@ export default function ApplicationsPage({ setPage }) {
         const rawIds = Array.from(ids);
         setLoanDocIds(rawIds);
 
-        // Fetch on-chain document records (docType, ipfsCid, hash, status)
         if (contracts.documentRegistry && rawIds.length > 0) {
           const detailsMap = {};
           await Promise.all(
@@ -125,7 +123,6 @@ export default function ApplicationsPage({ setPage }) {
           if (active) setLoanDocDetails(detailsMap);
         }
 
-        // Fetch AI affordability analysis for this loan application
         analyzeAffordability({
           docIds: rawIds,
           loanAmount: parseFloat(selectedLoan.amount) || 0.5,
@@ -146,7 +143,6 @@ export default function ApplicationsPage({ setPage }) {
             }
           });
 
-        // Check strict policy
         try {
           const req = await contracts.loanApplication.requireAIForDocsVerified();
           if (active) setStrictAIRequired(req);
@@ -154,7 +150,6 @@ export default function ApplicationsPage({ setPage }) {
           if (active) setStrictAIRequired(false);
         }
 
-        // Query AIAttestation
         if (contracts.aiAttestation && rawIds.length > 0) {
           try {
             const bv = await contracts.aiAttestation.bundleVerdict(rawIds);
@@ -211,7 +206,7 @@ export default function ApplicationsPage({ setPage }) {
     setBundleLoading(true);
     setBundleErr(null);
     try {
-      // Build doc types based on indices or default
+
       const types = bundleFiles.map((_, i) => (i < 3 ? i : 5));
       const res = await verifyDocumentBundle({
         files: bundleFiles,
@@ -241,7 +236,7 @@ export default function ApplicationsPage({ setPage }) {
     }
     setLoading(true);
     try {
-      // If officer/owner, can see all loans or their own loans
+
       const result = isOwner || isOfficer ? await getAllLoans() : await getMyLoans(account);
       setLoans(result || []);
     } catch (e) {
@@ -301,7 +296,6 @@ export default function ApplicationsPage({ setPage }) {
         </div>
       )}
 
-      {/* Filter Tabs */}
       <div style={{ display: "flex", gap: "6px", marginBottom: "16px", flexWrap: "wrap" }}>
         {["all", "0", "1", "2", "3", "4", "5", "8"].map((st) => (
           <button
@@ -370,7 +364,6 @@ export default function ApplicationsPage({ setPage }) {
         )}
       </div>
 
-      {/* Details Modal */}
       {selectedLoan && (
         <div className="modal-backdrop" onClick={() => setSelectedLoan(null)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
@@ -401,7 +394,6 @@ export default function ApplicationsPage({ setPage }) {
                   <StatusBadge status={selectedLoan.status} />
                 </div>
 
-                {/* AI Attestation & Bundle Status */}
                 <div style={{ marginTop: "10px", padding: "12px", background: "#f8fafc", border: "1px solid var(--border-color)", borderRadius: "8px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700, fontSize: "13px", color: "var(--text-main)" }}>
@@ -498,7 +490,6 @@ export default function ApplicationsPage({ setPage }) {
                     </div>
                   )}
 
-                  {/* Verification Status Summary */}
                   {loanDocIds.length > 0 && (
                     <div style={{ marginTop: "12px", paddingTop: "10px", borderTop: "1px solid var(--border-color)" }}>
                       {bundleVerdict?.attestedCount === loanDocIds.length ? (
@@ -589,7 +580,6 @@ export default function ApplicationsPage({ setPage }) {
                   )}
                 </div>
 
-                {/* AI Loan Affordability Analysis Card */}
                 <AIAffordabilityCard affordability={bundleResult?.affordability || loanAffordability} />
                 {loanAffordabilityError && !bundleResult?.affordability && (
                   <div
@@ -608,7 +598,6 @@ export default function ApplicationsPage({ setPage }) {
                   </div>
                 )}
 
-                {/* Officer Cross-Document Consistency Audit (Only for multi-document applications) */}
                 {(isOwner || isOfficer) && loanDocIds.length > 1 && (
                   <div style={{ marginTop: "12px", padding: "12px", background: "#f8fafc", border: "1px solid var(--border-color)", borderRadius: "8px" }}>
                     <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-main)", marginBottom: "4px" }}>
@@ -680,7 +669,6 @@ export default function ApplicationsPage({ setPage }) {
                   </div>
                 )}
 
-                {/* Officer Controls (Only visible to contract owner or officers) */}
                 {(isOwner || isOfficer) && (
                   <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px solid var(--border-color)" }}>
                     <div style={{ fontSize: "12px", fontWeight: 700, color: "#111827", marginBottom: "8px" }}>

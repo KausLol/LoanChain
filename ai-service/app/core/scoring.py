@@ -9,13 +9,7 @@ from app.models.result import VerdictEnum
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
-
 class FraudRiskScorer:
-    """
-    Classical Bayesian Network for fraud risk scoring using pgmpy.
-    CPTs are expert-set prior tables (uncalibrated, labeled as such).
-    Guarantees monotonicity: adverse evidence never decreases P(Fraud).
-    """
 
     def __init__(self):
         self.model = self._build_network()
@@ -140,6 +134,5 @@ class FraudRiskScorer:
             return int(VerdictEnum.APPROVED), p_fraud, confidence_bps
 
         return int(VerdictEnum.BORDERLINE), p_fraud, confidence_bps
-
 
 fraud_scorer = FraudRiskScorer()

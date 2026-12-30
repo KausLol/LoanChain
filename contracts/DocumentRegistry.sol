@@ -3,11 +3,6 @@ pragma solidity ^0.8.19;
 
 import "./IssuerRegistry.sol";
 
-/**
- * @title DocumentRegistry
- * @notice Stores document hashes on-chain. Actual documents stored off-chain (IPFS).
- * @dev Documents are identified by their keccak256 hash. No personal data stored on-chain.
- */
 contract DocumentRegistry {
     IssuerRegistry public issuerRegistry;
     address public owner;
@@ -16,27 +11,25 @@ contract DocumentRegistry {
     enum DocStatus { Pending, IssuerAttested, Verified, Rejected, Revoked }
 
     struct Document {
-        bytes32 docHash;          // keccak256 of file content
-        bytes32 saltedHash;       // keccak256(docHash + salt) for privacy
-        address owner;            // applicant address
-        address issuer;           // issuer who attested (0x0 if self-uploaded)
+        bytes32 docHash;
+        bytes32 saltedHash;
+        address owner;
+        address issuer;
         DocType docType;
         DocStatus status;
-        string ipfsCid;           // off-chain storage CID (encrypted file)
+        string ipfsCid;
         uint256 uploadedAt;
         uint256 attestedAt;
         bool isRevoked;
-        bytes32 merkleRoot;       // Merkle root of applicant's document bundle
+        bytes32 merkleRoot;
     }
 
-    // docId => Document
     mapping(bytes32 => Document) public documents;
-    // applicant => list of docIds
+
     mapping(address => bytes32[]) public applicantDocs;
-    // docHash => exists (prevent duplicate uploads)
+
     mapping(bytes32 => bool) public hashExists;
 
-    // Audit log
     struct AuditEntry {
         bytes32 docId;
         address actor;
@@ -66,14 +59,6 @@ contract DocumentRegistry {
         owner = msg.sender;
     }
 
-    /**
-     * @notice Upload a document hash. Actual file stays off-chain.
-     * @param _docHash keccak256 hash of document content
-     * @param _salt A random salt (bytes32) for salted hash privacy
-     * @param _docType Document type enum
-     * @param _ipfsCid IPFS CID of the encrypted document
-     * @param _merkleRoot Merkle root of the applicant's full document bundle
-     */
     function uploadDocument(
         bytes32 _docHash,
         bytes32 _salt,
@@ -108,9 +93,6 @@ contract DocumentRegistry {
         emit DocumentUploaded(docId, msg.sender, _docType, block.timestamp);
     }
 
-    /**
-     * @notice Issuer attests a document (e.g., employer confirms salary slip)
-     */
     function attestDocument(bytes32 _docId) external {
         require(issuerRegistry.isActiveIssuer(msg.sender), "DocumentRegistry: Not a registered issuer");
         Document storage doc = documents[_docId];
@@ -126,9 +108,6 @@ contract DocumentRegistry {
         emit DocumentAttested(_docId, msg.sender, block.timestamp);
     }
 
-    /**
-     * @notice Admin verifies a document (post AI check)
-     */
     function verifyDocument(bytes32 _docId) external onlyOwner {
         Document storage doc = documents[_docId];
         require(doc.owner != address(0), "DocumentRegistry: Doc not found");
@@ -137,9 +116,6 @@ contract DocumentRegistry {
         emit DocumentVerified(_docId, block.timestamp);
     }
 
-    /**
-     * @notice Reject a document
-     */
     function rejectDocument(bytes32 _docId) external onlyOwner {
         Document storage doc = documents[_docId];
         require(doc.owner != address(0), "DocumentRegistry: Doc not found");
@@ -147,9 +123,6 @@ contract DocumentRegistry {
         _logAudit(_docId, msg.sender, "REJECTED");
     }
 
-    /**
-     * @notice Applicant or admin can revoke a document
-     */
     function revokeDocument(bytes32 _docId) external {
         Document storage doc = documents[_docId];
         require(doc.owner == msg.sender || msg.sender == owner, "DocumentRegistry: Unauthorized");
@@ -160,9 +133,6 @@ contract DocumentRegistry {
         emit DocumentRevoked(_docId, msg.sender, block.timestamp);
     }
 
-    /**
-     * @notice Verify document integrity — checks if a hash matches on-chain record
-     */
     function verifyIntegrity(bytes32 _docId, bytes32 _docHash) external view returns (bool) {
         return documents[_docId].docHash == _docHash && !documents[_docId].isRevoked;
     }

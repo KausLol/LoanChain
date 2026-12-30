@@ -25,7 +25,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
   const isGood = is_affordable && (projected_dti_pct == null || projected_dti_pct <= 45.0);
   const isModerate = is_affordable && projected_dti_pct != null && projected_dti_pct > 45.0;
 
-  // Solid, non-neon fintech status colors
   const badgeBg = isGood ? "#f0fdf4" : isModerate ? "#fffbeb" : "#fef2f2";
   const badgeColor = isGood ? "#166534" : isModerate ? "#92400e" : "#991b1b";
   const badgeBorder = isGood ? "#bbf7d0" : isModerate ? "#fde68a" : "#fecaca";
@@ -46,7 +45,7 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
         marginTop: "12px",
       }}
     >
-      {/* Header */}
+
       <div
         style={{
           display: "flex",
@@ -100,7 +99,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
         </div>
       </div>
 
-      {/* Metrics 2x2 Grid (Prevents text wrapping) */}
       <div
         style={{
           display: "grid",
@@ -109,7 +107,7 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
           marginBottom: "12px",
         }}
       >
-        {/* Metric 1: Income */}
+
         <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "4px", border: "1px solid var(--border-color)" }}>
           <div style={{ fontSize: "11px", color: "#64748b", fontWeight: 500 }}>Verified Monthly Income</div>
           <div style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-main)", marginTop: "2px" }}>
@@ -120,7 +118,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
           </div>
         </div>
 
-        {/* Metric 2: Existing Debt */}
         <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "4px", border: "1px solid var(--border-color)" }}>
           <div style={{ fontSize: "11px", color: "#64748b", fontWeight: 500 }}>Existing Monthly Debt</div>
           <div style={{ fontSize: "15px", fontWeight: 700, color: "var(--text-main)", marginTop: "2px" }}>
@@ -131,7 +128,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
           </div>
         </div>
 
-        {/* Metric 3: Safe EMI Capacity */}
         <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "4px", border: "1px solid var(--border-color)" }}>
           <div style={{ fontSize: "11px", color: "#64748b", fontWeight: 500 }}>Safe EMI Capacity (40%–50% FOIR)</div>
           <div style={{ fontSize: "14px", fontWeight: 700, color: "#166534", marginTop: "2px", whiteSpace: "nowrap" }}>
@@ -142,7 +138,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
           </div>
         </div>
 
-        {/* Metric 4: Proposed Loan EMI */}
         <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "4px", border: "1px solid var(--border-color)" }}>
           <div style={{ fontSize: "11px", color: "#64748b", fontWeight: 500 }}>Proposed Loan EMI</div>
           {roundedProposedEmi != null ? (
@@ -167,7 +162,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
         </div>
       </div>
 
-      {/* DTI Assessment Banner */}
       {roundedProposedEmi != null && (
         <div
           style={{
@@ -202,7 +196,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
         </div>
       )}
 
-      {/* Advisory Counter-Offer Suggestions */}
       {!is_affordable && (suggested_loan_amount_eth != null || suggested_tenure_months != null) && (
         <div
           style={{
@@ -249,7 +242,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
         </div>
       )}
 
-      {/* Underwriting Summary Callout */}
       {summary && (
         <div
           style={{
@@ -270,7 +262,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
         </div>
       )}
 
-      {/* Detailed Reconciled Facts List */}
       {advisory_notes && advisory_notes.length > 0 && (
         <div style={{ marginBottom: "10px", paddingLeft: "4px" }}>
           <div style={{ fontSize: "11px", fontWeight: 600, color: "#64748b", marginBottom: "4px" }}>
@@ -287,7 +278,6 @@ export default function AIAffordabilityCard({ affordability, compact = false }) 
         </div>
       )}
 
-      {/* Human-in-the-loop disclaimer */}
       <div style={{ fontSize: "11px", color: "#64748b", display: "flex", alignItems: "center", gap: "5px", paddingTop: "6px", borderTop: "1px solid var(--border-color)" }}>
         <Info size={12} color="#64748b" style={{ flexShrink: 0 }} />
         <span>

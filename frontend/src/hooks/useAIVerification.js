@@ -2,15 +2,8 @@ import { useState, useCallback } from "react";
 import { hashFile } from "./useBlockchain";
 import { verifyDocument } from "../services/aiService";
 
-/**
- * Hook for managing the complete lifecycle of AI document verification:
- * 1. Client-side keccak256 hash validation before transmission
- * 2. Explicit privacy consent prompt
- * 3. AI Service verification analysis
- * 4. On-chain EIP-712 attestation anchoring via MetaMask
- */
 export function useAIVerification(contracts) {
-  const [status, setStatus] = useState("idle"); // 'idle' | 'hashing' | 'consent' | 'analyzing' | 'result' | 'anchoring' | 'anchored' | 'error'
+  const [status, setStatus] = useState("idle");
   const [file, setFile] = useState(null);
   const [docId, setDocId] = useState(null);
   const [docType, setDocType] = useState(0);
@@ -34,10 +27,6 @@ export function useAIVerification(contracts) {
     setLoading(false);
   }, []);
 
-  /**
-   * Prepares verification by rehashing the selected file in-browser and comparing
-   * to the on-chain docHash. If matched, transitions to 'consent' state.
-   */
   const prepareVerification = useCallback(async ({ fileToVerify, targetDocId, targetDocType, expectedDocHash }) => {
     setError(null);
     setFile(fileToVerify);
@@ -73,9 +62,6 @@ export function useAIVerification(contracts) {
     }
   }, []);
 
-  /**
-   * Called when user confirms consent in the UI. Sends file to AI verification service.
-   */
   const confirmConsentAndAnalyze = useCallback(async (skipChainCheck = false) => {
     if (!file || !docId) {
       setError("No document selected for analysis");
@@ -107,9 +93,6 @@ export function useAIVerification(contracts) {
     }
   }, [file, docId, docType]);
 
-  /**
-   * Submits the EIP-712 signed attestation to AIAttestation.sol on Sepolia.
-   */
   const anchorAttestation = useCallback(async () => {
     if (!contracts?.aiAttestation) {
       throw new Error("AIAttestation contract not initialized or loaded");
@@ -126,7 +109,6 @@ export function useAIVerification(contracts) {
       const att = result.attestation;
       const sig = result.signature;
 
-      // Ensure nonce is formatted as a valid uint256 string or BigInt for ethers, preventing float overflow
       let safeNonce = att.nonce;
       if (typeof safeNonce === "string") {
         safeNonce = safeNonce.trim();
@@ -160,9 +142,6 @@ export function useAIVerification(contracts) {
     }
   }, [contracts, result]);
 
-  /**
-   * Fetches latest on-chain attestation for a document ID if one exists.
-   */
   const fetchOnChainAttestation = useCallback(async (targetDocId) => {
     if (!contracts?.aiAttestation || !targetDocId) return null;
     try {

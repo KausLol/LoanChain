@@ -1,6 +1,3 @@
-// ─── Contract Addresses (update after Remix IDE deployment) ─────────────────
-// Deploy order: IssuerRegistry → DocumentRegistry → ConsentManager → LoanApplication
-
 export const CONTRACT_ADDRESSES = {
   IssuerRegistry:   import.meta.env.VITE_ISSUER_REGISTRY   || "0x0000000000000000000000000000000000000000",
   DocumentRegistry: import.meta.env.VITE_DOC_REGISTRY       || "0x0000000000000000000000000000000000000000",
@@ -11,7 +8,7 @@ export const CONTRACT_ADDRESSES = {
 
 export const AI_SERVICE_URL = import.meta.env.VITE_AI_SERVICE_URL || "http://localhost:8000";
 
-export const SEPOLIA_CHAIN_ID = "0xaa36a7"; // 11155111 in hex
+export const SEPOLIA_CHAIN_ID = "0xaa36a7";
 
 export const SEPOLIA_NETWORK = {
   chainId: SEPOLIA_CHAIN_ID,
@@ -20,8 +17,6 @@ export const SEPOLIA_NETWORK = {
   rpcUrls: ["https://rpc.sepolia.org"],
   blockExplorerUrls: ["https://sepolia.etherscan.io"],
 };
-
-// ─── ABIs ────────────────────────────────────────────────────────────────────
 
 export const ISSUER_REGISTRY_ABI = [
   "function owner() view returns (address)",
@@ -111,8 +106,6 @@ export const AI_ATTESTATION_ABI = [
   "event DocumentAIAttested(bytes32 indexed docId, uint8 verdict, uint16 confidenceBps, bytes32 explanationHash, address indexed submitter, uint256 timestamp)",
   "event AISignerUpdated(address indexed oldSigner, address indexed newSigner)",
 ];
-
-// ─── Enum Labels ─────────────────────────────────────────────────────────────
 
 export const LOAN_STATUS_LABELS = [
   "Submitted",

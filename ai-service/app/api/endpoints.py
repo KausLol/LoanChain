@@ -26,7 +26,6 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-
 def _clean_ipfs_cid(cid: str) -> str:
     return (
         str(cid)
@@ -36,9 +35,7 @@ def _clean_ipfs_cid(cid: str) -> str:
         .strip("/")
     )
 
-
 def _fetch_ipfs_document(cid: str) -> bytes:
-    """Fetch a public IPFS document, tolerating gateway-specific pin restrictions."""
     clean_cid = _clean_ipfs_cid(cid)
     if not clean_cid:
         raise ValueError("Document has no IPFS CID")
@@ -72,10 +69,8 @@ def _fetch_ipfs_document(cid: str) -> bytes:
         f"Could not retrieve CID {clean_cid} from IPFS gateways: " + "; ".join(errors)
     )
 
-
 @router.get("/health")
 def health_check():
-    """Liveness, template inventory, and chain connectivity status."""
     templates = template_registry.list_templates()
     chain_ok = False
     try:
@@ -93,16 +88,12 @@ def health_check():
         "signer_configured": bool(settings.ai_signer_private_key),
     }
 
-
 @router.get("/templates", response_model=List[TemplateSchema])
 def list_templates():
-    """Lists all available declarative validation templates."""
     return template_registry.list_templates()
-
 
 @router.get("/report/{explanation_hash}")
 def get_explanation_report(explanation_hash: str):
-    """Retrieves full explanation report from SQLite store by explanationHash."""
     report = report_store.get_report(explanation_hash)
     if not report:
         raise HTTPException(
@@ -111,7 +102,6 @@ def get_explanation_report(explanation_hash: str):
         )
     return report
 
-
 @router.post("/verify/document", response_model=VerificationResult)
 async def verify_document(
     file: UploadFile = File(...),
@@ -119,13 +109,6 @@ async def verify_document(
     docType: int = Form(...),
     skip_chain_check: bool = Form(False),
 ):
-    """
-    Verifies content integrity of a registered loan document.
-    Executes intake validation, template selection, text extraction,
-    field parsing, deterministic rules, forensic checks, Bayesian scoring,
-    and report storage.
-    """
-    # 1. Read file bytes
     try:
         file_bytes = await file.read()
     except Exception as e:
@@ -134,7 +117,6 @@ async def verify_document(
             detail={"error": {"code": "READ_ERROR", "message": f"Failed to read upload: {str(e)}"}},
         )
 
-    # 2. Intake validation (magic bytes, size, hostile payload)
     try:
         file_type, _ = validate_file_bytes(
             file_bytes,
@@ -147,10 +129,8 @@ async def verify_document(
             detail={"error": {"code": ie.code, "message": ie.message}},
         )
 
-    # 3. Compute local keccak256 hash
     computed_hash = compute_keccak256(file_bytes)
 
-    # 4. On-chain binding check
     is_issuer_attested = False
     applicant_address = None
     if not skip_chain_check:
@@ -166,7 +146,7 @@ async def verify_document(
                         }
                     },
                 )
-            if doc_info["isRevoked"] or doc_info["status"] == 3:  # Rejected
+            if doc_info["isRevoked"] or doc_info["status"] == 3:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail={
@@ -180,13 +160,11 @@ async def verify_document(
             if doc_info.get("issuer") and chain_client.is_active_issuer(doc_info["issuer"]):
                 is_issuer_attested = True
 
-    # 5. Extract text
     if file_type == "pdf":
         extraction = extract_text_from_pdf(file_bytes)
     else:
         extraction = extract_text_from_image(file_bytes)
 
-    # 6. Template selection & DocType confirmation
     claimed_doc_type_name = DOC_TYPE_NAMES.get(docType, "Other")
     template, score, is_conforming = template_registry.select_template(
         claimed_doc_type=claimed_doc_type_name,
@@ -204,13 +182,10 @@ async def verify_document(
             },
         )
 
-    # 7. Extract fields and tables
     fields, tables = extract_fields_and_tables(extraction, template)
 
-    # 8. Evaluate deterministic rules
     evaluations = rules_engine.evaluate_document(template, fields, tables)
 
-    # 9. Forensic Signal Detection
     signals = []
     if file_type == "pdf":
         signals = analyze_pdf_forensics(pdf_bytes=file_bytes, template=template)
@@ -219,7 +194,6 @@ async def verify_document(
         if ela_sig:
             signals.append(ela_sig)
 
-    # 10. Bayesian Risk Scoring
     blocking_failures = [ev for ev in evaluations if not ev.passed and ev.blocking]
     has_arith_fail = any("ARITH_" in ev.rule_id and not ev.passed for ev in evaluations)
     has_meta_anomaly = any(s.code in ("META_EDITOR_PRODUCER", "META_DATE_SHIFT") for s in signals)
@@ -236,12 +210,10 @@ async def verify_document(
         blocking_failures=blocking_failures,
     )
 
-    # Masked fields dictionary for user display
     masked_fields_dict = {k: v.value_masked for k, v in fields.items()}
     template_ref = f"{template.id}@{template.version}"
     model_version = f"loanchain-ai-v{settings.version}"
 
-    # 11. Generate explanation report
     report = generate_explanation_report(
         doc_id=docId,
         doc_hash=computed_hash,
@@ -254,7 +226,6 @@ async def verify_document(
         fields=masked_fields_dict,
     )
 
-    # 12. Sign attestation (EIP-712) if private key is configured
     if settings.ai_signer_private_key:
         try:
             att, sig = sign_doc_attestation(
@@ -271,7 +242,6 @@ async def verify_document(
         except Exception as e:
             logger.warning(f"Failed to sign attestation: {e}")
 
-    # 13. Persist in SQLite report store (no raw files, no raw text)
     report_store.save_report(
         explanation_hash=report.explanation_hash,
         doc_id=docId,
@@ -284,7 +254,6 @@ async def verify_document(
 
     return report
 
-
 @router.post("/verify/bundle", response_model=BundleResult)
 async def verify_document_bundle(
     files: List[UploadFile] = File(...),
@@ -296,11 +265,6 @@ async def verify_document_bundle(
     interestRate: Optional[int] = Form(None),
     skip_chain_check: bool = Form(False),
 ):
-    """
-    Verifies a full document application bundle:
-    Runs per-document verification pipeline and executes cross-document invariants
-    (name match, PAN match, salary credit reconciliation, AI affordability analysis, advisory suggested action).
-    """
     id_list = [d.strip() for d in docIds.split(",") if d.strip()]
     type_list = [int(t.strip()) for t in docTypes.split(",") if t.strip()]
 
@@ -315,7 +279,6 @@ async def verify_document_bundle(
             },
         )
 
-    # Execute single-doc verification on each document
     doc_results: List[VerificationResult] = []
     for idx, f in enumerate(files):
         res = await verify_document(
@@ -326,7 +289,6 @@ async def verify_document_bundle(
         )
         doc_results.append(res)
 
-    # Evaluate bundle-level invariants and affordability
     bundle_res = verify_bundle(
         doc_results=doc_results,
         loan_id=loanId,
@@ -335,7 +297,6 @@ async def verify_document_bundle(
         interest_rate_bps=interestRate,
     )
     return bundle_res
-
 
 @router.post("/analyze/affordability", response_model=AffordabilityAnalysis)
 async def analyze_loan_affordability(
@@ -346,21 +307,14 @@ async def analyze_loan_affordability(
     tenure: Optional[int] = Form(None, description="Proposed loan tenure in months"),
     interestRate: Optional[int] = Form(None, description="Annual interest rate in basis points (e.g. 850 = 8.5%)"),
 ):
-    """
-    Performs AI-assisted loan affordability and debt-to-income (DTI) analysis.
-    Uses verified document facts from on-chain reports or provided financial figures.
-    Returns advisory safe EMI ceiling, projected DTI, and suggested counter-offer terms.
-    """
     doc_results: List[VerificationResult] = []
 
     if docIds:
         ids = [i.strip() for i in docIds.split(",") if i.strip()]
         for did in ids:
-            # Query report store by doc_id
             reps = report_store.get_reports_by_doc_id(did)
             if reps:
                 try:
-                    # Parse VerificationResult from saved report data
                     rep_dict = reps[0].get("report_data", {})
                     if rep_dict:
                         doc_results.append(VerificationResult(**rep_dict))
@@ -368,9 +322,6 @@ async def analyze_loan_affordability(
                 except Exception as ex:
                     logger.warning(f"Could not reconstruct VerificationResult for {did}: {ex}")
 
-            # Reports are local to the AI service that performed verification.
-            # Rebuild missing reports from the on-chain CID so officers on another
-            # PC do not silently receive demo fallback values.
             try:
                 doc_info = chain_client.get_document_info(did)
                 if not doc_info or not doc_info.get("ipfsCid"):
@@ -414,16 +365,11 @@ async def analyze_loan_affordability(
     )
     return affordability
 
-
 @router.post("/ipfs/upload")
 async def upload_file_to_ipfs(
     file: UploadFile = File(...),
     docType: Optional[int] = Form(None),
 ):
-    """
-    Pins a document file to Pinata IPFS using server-side credentials.
-    Returns the IPFS CID and public gateway URL.
-    """
     jwt = settings.pinata_jwt.strip()
     api_key = settings.pinata_api_key.strip()
     api_secret = settings.pinata_api_secret.strip()

@@ -100,8 +100,6 @@ export default function DashboardPage({ setPage }) {
       setMyLoans(loans || []);
       setMyDocs(docs || []);
 
-      // DocumentRegistry status is independent from AI attestation status.
-      // Count only documents with an actual on-chain AI attestation.
       if (contracts.aiAttestation && docs?.length) {
         const aiVerificationResults = await Promise.all(
           docs.map(async (doc) => {
@@ -118,7 +116,6 @@ export default function DashboardPage({ setPage }) {
         setAiVerifiedDocsCount(0);
       }
 
-      // Fetch actual document audit logs from the contract
       try {
         const total = await contracts.documentRegistry.getAuditLogLength();
         const logs = [];
@@ -145,7 +142,6 @@ export default function DashboardPage({ setPage }) {
     refreshData();
   }, [refreshData]);
 
-  // Handle file selection from dropzone
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -192,13 +188,11 @@ export default function DashboardPage({ setPage }) {
     }
   };
 
-  // AI verification is recorded by AIAttestation, not DocumentRegistry status.
   const verifiedDocsCount = aiVerifiedDocsCount;
   const activeLoansCount = myLoans.filter((l) => [0, 1, 2, 8].includes(l.status)).length;
   const approvedLoansCount = myLoans.filter((l) => l.status === 3 || l.status === 6).length;
   const pendingActionsCount = myLoans.filter((l) => l.status === 8).length;
 
-  // Build real activity list: contract logs + wallet session
   const activities = [
     ...recentLogs.map((log) => ({
       title: log.action === "VERIFIED" ? "Document verified" : log.action === "ISSUER_ATTESTED" ? "Issuer attested" : "Document uploaded",
@@ -232,7 +226,6 @@ export default function DashboardPage({ setPage }) {
         </button>
       </div>
 
-      {/* ── 4 Metric Cards (Real Values, 0 for new user) ── */}
       <div className="dashboard-stats-grid">
         <div className="metric-card">
           <div className="metric-icon-box blue">
@@ -275,9 +268,8 @@ export default function DashboardPage({ setPage }) {
         </div>
       </div>
 
-      {/* ── Middle Row: Upload Document & Recent Activity ── */}
       <div className="dashboard-mid-grid">
-        {/* Upload Document Card */}
+
         <div className="card">
           <h2 className="card-title">Upload Document</h2>
           <p className="card-desc">
@@ -410,7 +402,6 @@ export default function DashboardPage({ setPage }) {
           )}
         </div>
 
-        {/* Recent Activity Card */}
         <div className="card">
           <div className="card-title-row">
             <h2 className="card-title">Recent Activity</h2>
@@ -469,7 +460,6 @@ export default function DashboardPage({ setPage }) {
         </div>
       </div>
 
-      {/* ── Bottom Section: Your Applications ── */}
       <div className="card">
         <div className="card-title-row">
           <h2 className="card-title">Your Applications</h2>
@@ -542,7 +532,6 @@ export default function DashboardPage({ setPage }) {
         )}
       </div>
 
-      {/* Details Modal */}
       {selectedLoanDetails && (
         <div
           className="modal-backdrop"

@@ -6,7 +6,6 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-# ABI snippet for DocumentRegistry
 DOC_REGISTRY_ABI = [
     {
         "inputs": [{"name": "_docId", "type": "bytes32"}],
@@ -48,12 +47,9 @@ ISSUER_REGISTRY_ABI = [
     }
 ]
 
-
 def compute_keccak256(data: bytes) -> str:
-    """Computes keccak256 hex digest prefixed with 0x."""
     digest = keccak(data)
     return "0x" + digest.hex()
-
 
 class ChainClient:
     def __init__(self, rpc_url: Optional[str] = None):
@@ -67,11 +63,6 @@ class ChainClient:
         return self._w3
 
     def get_document_info(self, doc_id: str) -> Optional[Dict[str, Any]]:
-        """
-        Reads document metadata from DocumentRegistry contract.
-        Returns dict with docHash, owner, issuer, docType, status, isRevoked.
-        Returns None if document not found or contract call fails.
-        """
         registry_addr = settings.document_registry_address
         if not registry_addr or registry_addr == "0x0000000000000000000000000000000000000000":
             logger.error("DocumentRegistry address is not configured")
@@ -83,7 +74,6 @@ class ChainClient:
                 return None
             checksum_addr = Web3.to_checksum_address(registry_addr)
             contract = self.w3.eth.contract(address=checksum_addr, abi=DOC_REGISTRY_ABI)
-            # Ensure doc_id is 32-byte hex
             doc_id_bytes = bytes.fromhex(doc_id[2:] if doc_id.startswith("0x") else doc_id)
             res = contract.functions.getDocument(doc_id_bytes).call()
             doc_hash = "0x" + res[0].hex()
@@ -113,7 +103,6 @@ class ChainClient:
             return None
 
     def is_active_issuer(self, issuer_address: str) -> bool:
-        """Checks if address is a verified active issuer."""
         reg_addr = settings.issuer_registry_address
         if not reg_addr or reg_addr == "0x0000000000000000000000000000000000000000":
             return False
@@ -123,6 +112,5 @@ class ChainClient:
             return contract.functions.isActiveIssuer(Web3.to_checksum_address(issuer_address)).call()
         except Exception:
             return False
-
 
 chain_client = ChainClient()

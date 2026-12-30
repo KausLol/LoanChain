@@ -1,15 +1,11 @@
-"""Template linter: validates all YAML templates against the Pydantic schema."""
-
 import sys
 from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-# Add app to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.models.template import TemplateSchema
-
 
 def lint_templates(template_dir: Path) -> bool:
     all_ok = True
@@ -36,7 +32,6 @@ def lint_templates(template_dir: Path) -> bool:
             all_ok = False
 
     return all_ok
-
 
 if __name__ == "__main__":
     base_dir = Path(__file__).resolve().parent.parent / "templates"

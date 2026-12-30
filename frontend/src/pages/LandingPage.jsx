@@ -1,6 +1,5 @@
 import { CubeLogo } from "../components/Icons";
 
-/* Blockchain diagram: static chain of 3 linked blocks */
 function BlockchainDiagram() {
   const blocks = [
     { num: "#4817", hash: "0x3a4f…c291", label: "Doc Hash", time: "Oct 27" },
@@ -47,7 +46,7 @@ function BlockchainDiagram() {
             )}
           </div>
         ))}
-        {/* Pending block */}
+
         <div style={{ display: "flex", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", padding: "0 6px" }}>
             <svg width="24" height="12" viewBox="0 0 24 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -80,7 +79,6 @@ export default function LandingPage({ onEnter, connectWallet, connecting }) {
   return (
     <div style={{ minHeight: "100vh", background: "#f5f6f8", display: "flex", flexDirection: "column" }}>
 
-      {/* Top Bar */}
       <div
         style={{
           background: "#ffffff",
@@ -107,7 +105,6 @@ export default function LandingPage({ onEnter, connectWallet, connecting }) {
         </button>
       </div>
 
-      {/* Hero Section */}
       <div style={{ flex: 1, padding: "72px 40px 56px", display: "flex", alignItems: "center" }}>
         <div
           style={{
@@ -118,7 +115,7 @@ export default function LandingPage({ onEnter, connectWallet, connecting }) {
             gap: "48px",
           }}
         >
-          {/* Left: text */}
+
           <div style={{ maxWidth: "620px" }}>
             <p
               style={{
@@ -176,17 +173,14 @@ export default function LandingPage({ onEnter, connectWallet, connecting }) {
             </div>
           </div>
 
-          {/* Right: blockchain diagram */}
           <div style={{ flexShrink: 0 }}>
             <BlockchainDiagram />
           </div>
         </div>
       </div>
 
-      {/* Divider */}
       <div style={{ borderTop: "1px solid #e0e4ea", margin: "0 40px" }} />
 
-      {/* Feature Grid */}
       <div id="features" style={{ padding: "48px 40px" }}>
         <div
           style={{
@@ -247,10 +241,8 @@ export default function LandingPage({ onEnter, connectWallet, connecting }) {
         </div>
       </div>
 
-      {/* Divider */}
       <div style={{ borderTop: "1px solid #e0e4ea", margin: "0 40px" }} />
 
-      {/* Bottom Bar */}
       <div
         style={{
           background: "#ffffff",

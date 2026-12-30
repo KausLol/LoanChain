@@ -1,5 +1,3 @@
-// Custom crisp icons for the LoanChain application
-
 export function CubeLogo({ size = 24, color = "#111827" }) {
   return (
     <svg

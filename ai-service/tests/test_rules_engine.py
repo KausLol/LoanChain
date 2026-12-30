@@ -4,9 +4,7 @@ from app.models.template import TemplateSchema, FieldSpec, RuleSpec
 from app.models.facts import ExtractedField, ExtractedTable, ExtractedTableRow
 from app.core.rules_engine import rules_engine
 
-
 def test_salary_slip_arithmetic_rules_pass():
-    # Setup template rules
     template = TemplateSchema(
         id="salary_slip.test",
         version="1.0.0",
@@ -56,10 +54,8 @@ def test_salary_slip_arithmetic_rules_pass():
     }
 
     evaluations = rules_engine.evaluate_document(template, fields, tables, today=date(2026, 10, 28))
-    # All rules should pass
     for ev in evaluations:
         assert ev.passed is True, f"Rule {ev.rule_id} failed: {ev.premise_trace}"
-
 
 def test_salary_slip_arithmetic_net_mismatch():
     template = TemplateSchema(
@@ -81,7 +77,6 @@ def test_salary_slip_arithmetic_net_mismatch():
         ],
     )
 
-    # Forged Net Pay (48,000 instead of 38,000)
     fields = {
         "gross_earnings": ExtractedField(
             name="gross_earnings", raw_value="40,000", value_masked="₹40,000.00", normalized_value=Decimal("40000.00")
@@ -100,7 +95,6 @@ def test_salary_slip_arithmetic_net_mismatch():
     assert failed[0].rule_id == "ARITH_NET"
     assert failed[0].reason_code == "ARITH_NET_MISMATCH"
     assert "Expected(38000.00)" in failed[0].premise_trace
-
 
 def test_bank_statement_running_balance_continuity():
     template = TemplateSchema(
@@ -138,11 +132,6 @@ def test_bank_statement_running_balance_continuity():
         ),
     }
 
-    # Consistent rows:
-    # Open: 25,000
-    # Row 1: Debit 2,000 -> Bal 23,000
-    # Row 2: Credit 8,000 -> Bal 31,000
-    # Row 3: Debit 1,500 -> Bal 29,500
     consistent_rows = [
         ExtractedTableRow(cells={"debit": "2000.00", "credit": "0.00"}, amount=Decimal("23000.00")),
         ExtractedTableRow(cells={"debit": "0.00", "credit": "8000.00"}, amount=Decimal("31000.00")),
@@ -153,10 +142,9 @@ def test_bank_statement_running_balance_continuity():
     evals = rules_engine.evaluate_document(template, fields, tables)
     assert all(e.passed for e in evals)
 
-    # Inconsistent row (Row 2 forged to 35,000)
     inconsistent_rows = [
         ExtractedTableRow(cells={"debit": "2000.00", "credit": "0.00"}, amount=Decimal("23000.00")),
-        ExtractedTableRow(cells={"debit": "0.00", "credit": "8000.00"}, amount=Decimal("35000.00")),  # Forged!
+        ExtractedTableRow(cells={"debit": "0.00", "credit": "8000.00"}, amount=Decimal("35000.00")),
         ExtractedTableRow(cells={"debit": "1500.00", "credit": "0.00"}, amount=Decimal("29500.00")),
     ]
     tables_inconsistent = {"transactions": ExtractedTable(name="transactions", rows=inconsistent_rows)}
